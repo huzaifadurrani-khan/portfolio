@@ -5,6 +5,7 @@
 No change to the design, layout or content.
 
 ### Fixed
+- The contact form and "email me" now use the real address instead of a placeholder
 - The intro no longer covers the page for good when WebGL is unavailable or the CDN is blocked
 - The contact page's "company" field is now included in the email
 - "click to read more" opens a review that is cut short on phones

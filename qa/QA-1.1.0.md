@@ -9,7 +9,6 @@
 - `node --test`
 
 ## Known issues
-- `CONTACT.email` in `main.js` is still the placeholder address, so the form and "email me" do not reach anyone
 - `CONTACT.whatsapp` is empty, so the WhatsApp buttons open the contact page
 - Links without a page yet still use `href="#"`
 - Small grey text is below the WCAG AA contrast ratio (4.5:1)

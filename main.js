@@ -21,7 +21,7 @@ gsap.registerPlugin(ScrollTrigger);
    and its control quietly falls back to the contact page
    instead of rendering a dead link.                          */
 const CONTACT = {
-  email:    'REPLACE_WITH_YOUR_EMAIL@example.com',
+  email:    'huzaifakhandurrani@miczon.com',
   whatsapp: '',   // digits only, country code first, e.g. '923001234567'
   github:   'https://github.com/huzaifakhan-durrani',
   linkedin: 'https://www.linkedin.com/in/huzaifa-khan-durrani-%F0%9F%A5%88-9b3656285/'
