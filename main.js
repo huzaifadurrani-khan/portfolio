@@ -536,10 +536,37 @@ function buildGlobe() {
     const lon = Math.atan2(z, x) * 180 / Math.PI;
     (isLand(lon, lat) ? land : sea).push(x * R, y * R, z * R);
   }
+  // Hover: dots near the pointer are pushed aside on screen and tinted, then
+  // ease back. Done in the vertex shader, so 115k dots cost no JavaScript.
+  // uBuild flies the dots in from a loose cloud when the page opens.
+  const fx = {
+    uPointer: { value: new THREE.Vector2(9, 9) }, uForce: { value: 0 },
+    uAspect: { value: 1 }, uBuild: { value: 0 }
+  };
+  function scatter(material) {
+    material.onBeforeCompile = shader => {
+      Object.assign(shader.uniforms, fx);
+      shader.vertexShader = `uniform vec2 uPointer; uniform float uForce, uAspect, uBuild; varying float vPush;\n${shader.vertexShader}`
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+          float rnd = fract(sin(dot(position, vec3(12.99, 78.23, 37.72))) * 43758.55);
+          transformed *= 1.0 + (1.0 - uBuild) * (0.35 + rnd * 2.2);`)
+        .replace('#include <project_vertex>', `#include <project_vertex>
+          vec2 away = (gl_Position.xy / gl_Position.w - uPointer) * vec2(uAspect, 1.0);
+          float far = length(away) + 0.0001;
+          vPush = pow(1.0 - smoothstep(0.0, 0.34, far), 1.5) * uForce;
+          vec2 dir = away / far;
+          dir += vec2(-dir.y, dir.x) * (rnd - 0.5) * 1.1;   // a little swirl, so it reads as dust
+          gl_Position.xy += dir / vec2(uAspect, 1.0) * vPush * (0.16 + rnd * 0.2) * gl_Position.w;`);
+      shader.fragmentShader = `varying float vPush;\n${shader.fragmentShader}`
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.18, 0.53), clamp(vPush * 1.3, 0.0, 1.0));`);
+    };
+    return material;
+  }
   function pts(arr, size, color, opacity) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
-    const m = new THREE.PointsMaterial({ size, color, transparent: true, opacity, sizeAttenuation: true, depthWrite: false });
+    const m = scatter(new THREE.PointsMaterial({ size, color, transparent: true, opacity, sizeAttenuation: true, depthWrite: false }));
     const p = new THREE.Points(g, m);
     group.add(p); return p;
   }
@@ -599,6 +626,22 @@ function buildGlobe() {
     ty = (e.clientX / innerWidth - .5) * .34;
   });
 
+  // where the pointer is over the globe, in the shader's -1..1 space
+  let hoverX = 0, hoverY = 0, over = false;
+  window.addEventListener('pointermove', e => { hoverX = e.clientX; hoverY = e.clientY; over = true; }, { passive: true });
+  window.addEventListener('pointercancel', () => { over = false; });
+  window.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') over = false; });
+  document.documentElement.addEventListener('pointerleave', () => { over = false; });
+  const aim = new THREE.Vector2();
+  function followPointer() {
+    const r = canvas.getBoundingClientRect();
+    aim.set((hoverX - r.left) / r.width * 2 - 1, 1 - (hoverY - r.top) / r.height * 2);
+    if (over && fx.uForce.value < 0.02) fx.uPointer.value.copy(aim);   // appear at the pointer, don't fly in
+    if (over) fx.uPointer.value.lerp(aim, 0.16);
+    fx.uForce.value = lerp(fx.uForce.value, over ? 1 : 0, over ? 0.09 : 0.045);
+    if (introDone) fx.uBuild.value = lerp(fx.uBuild.value, 1, 0.032);
+  }
+
   /* --- grab to spin -------------------------------------------------
      Drag reads as a trackball: horizontal drag feeds the spin velocity
      (so a flick keeps coasting), vertical drag tilts and stays put.
@@ -641,7 +684,7 @@ function buildGlobe() {
     const aspect = r.width / r.height;
     const frac = Math.min(0.62, 0.85 * aspect);       // sphere / viewport height
     const visibleH = (R * 2) / frac;                  // world units across the viewport
-    camera.aspect = aspect;
+    camera.aspect = fx.uAspect.value = aspect;
     camera.position.z = visibleH / (2 * Math.tan(camera.fov * Math.PI / 360));
     camera.updateProjectionMatrix();
     lift = visibleH * 0.08;                           // centre at 42vh: crown clears the nav
@@ -656,6 +699,7 @@ function buildGlobe() {
   (function tick() {
     requestAnimationFrame(tick);
     if (!onScreen) return;
+    followPointer();
     if (!dragging) spinVel = lerp(spinVel, IDLE, 0.025);   // coast, then resume drift
     state.spin += spinVel;
     group.rotation.y = arcs.rotation.y = state.spin;
@@ -822,6 +866,7 @@ if (MOTION && !REDUCED) $$('[data-count]').forEach(el => {
     onUpdate: s => {
       const p = s.progress;
       rail.style.transform = `translate3d(${-p * (n - 1) * 100}vw,0,0)`;
+      rail.dispatchEvent(new CustomEvent('phase', { detail: p * (n - 1) }));   // pixels.js morphs its shape to this
       setActive(Math.round(p * (n - 1)));
       // parallax the ghost numerals + content
       panels.forEach((el, i) => {
