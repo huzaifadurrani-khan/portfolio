@@ -6,6 +6,13 @@
 - Every menu, footer and search link now opens a page; the Behance and Instagram links are gone because there are no profiles to point to
 - Menu button on screens below 1100 px
 - Link preview picture, canonical addresses, `sitemap.xml`, `llms.txt`
+## Unreleased — 3D pixels
+
+- Globe: the dots fly in on load, part around the pointer and drift back; dragging to spin works on desktop again (an invisible box was covering it)
+- The background dot grid parts around the pointer
+- Method: a 3D point cloud changes shape with each phase (dust, wave, cube, ring, knot); wide screens only
+- A helix beside "every business deserves to evolve", a wave behind the contact heading
+- All of it is off when motion is reduced, and stops drawing when out of view
 - The accent word in headings keeps its colour when motion is reduced
 
 ## 1.1.0 — 2026-12-29
