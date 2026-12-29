@@ -198,7 +198,7 @@ main:focus{outline:none}
   display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 20px;border-radius:999px;
   border:1px solid rgba(255,255,255,.18);color:#fff;
   font-size:11px;letter-spacing:.12em;text-transform:lowercase;font-weight:500;
-  position:relative;overflow:hidden;transition:border-color .4s,color .4s;
+  position:relative;overflow:hidden;transition:border-color .4s,color .4s,scale .16s var(--ease);
 }
 .nav__cta svg{width:15px;height:15px;color:#25d366;position:relative;z-index:1}
 .nav__cta span{position:relative;z-index:1}
@@ -334,7 +334,9 @@ main:focus{outline:none}
 .btn{position:relative;display:inline-flex;align-items:center;gap:10px;
   height:46px;padding:0 26px;border-radius:999px;overflow:hidden;
   font-size:11px;letter-spacing:.14em;text-transform:lowercase;font-weight:500;
-  border:1px solid transparent;transition:color .4s var(--ease),border-color .4s}
+  border:1px solid transparent;transition:color .4s var(--ease),border-color .4s,scale .16s var(--ease)}
+/* `scale`, not `transform`: the magnetic effect owns that one */
+.btn:active,.nav__cta:active{scale:.97}
 .btn em{font-style:normal;transition:transform .45s var(--ease)}
 .btn span,.btn em{position:relative;z-index:1}
 .btn:hover em{transform:translateX(5px)}
@@ -552,6 +554,16 @@ main:focus{outline:none}
     opacity:0;transition:opacity .4s var(--ease)}
   .has-glow:hover::after{opacity:1}
 }
+
+/* page to page: the bar stays, the old page sinks back, the new one rises */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  .nav{view-transition-name:nav}
+  ::view-transition-old(root){animation:page-out .22s var(--ease) both}
+  ::view-transition-new(root){animation:page-in .42s var(--ease) both}
+}
+@keyframes page-out{to{opacity:0;transform:scale(.985)}}
+@keyframes page-in{from{opacity:0;transform:translateY(26px)}}
 
 /* ============================================================
    REVEAL PRIMITIVES
