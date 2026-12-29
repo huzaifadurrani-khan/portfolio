@@ -541,6 +541,19 @@ main:focus{outline:none}
 .foot__legal a:hover{color:var(--fg)}
 
 /* ============================================================
+   COMPONENT MOTION  (motion.js)
+   ============================================================ */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .is-tilting{transition:border-color .4s,background .4s;will-change:transform}
+  /* light that follows the pointer; --gx/--gy are written on the card itself */
+  .has-glow{position:relative}
+  .has-glow::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(260px circle at var(--gx,50%) var(--gy,50%),rgba(255,46,136,.16),transparent 70%);
+    opacity:0;transition:opacity .4s var(--ease)}
+  .has-glow:hover::after{opacity:1}
+}
+
+/* ============================================================
    REVEAL PRIMITIVES
    ============================================================ */
 [data-reveal]{opacity:0;transform:translateY(22px);filter:blur(7px)}
