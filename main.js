@@ -830,6 +830,8 @@ if (MOTION && !REDUCED) $$('[data-count]').forEach(el => {
         if (ghost) ghost.style.transform = `translate(-50%,-52%) translateX(${local * 26}vw)`;
         el.querySelector('.phase__t').style.transform = `translateX(${local * -7}vw)`;
         el.style.opacity = String(1 - Math.min(Math.abs(local), 1) * 0.28);
+        // panels turn past like the faces of a drum
+        if (!REDUCED) el.style.transform = local ? `perspective(1600px) rotateY(${(local * 24).toFixed(2)}deg)` : '';
       });
     }
   });
