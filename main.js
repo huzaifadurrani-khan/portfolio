@@ -26,10 +26,11 @@ const CONTACT = {
   github:   'https://github.com/huzaifakhan-durrani',
   linkedin: 'https://www.linkedin.com/in/huzaifa-khan-durrani-%F0%9F%A5%88-9b3656285/'
 };
+const ROOT = document.documentElement.dataset.root || '';   // '../' on pages one folder down
 const MAILTO = `mailto:${CONTACT.email}`;
 const WHATSAPP = CONTACT.whatsapp
   ? `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent("Hi Huzaifa — I found you through your site.")}`
-  : 'contact.html';
+  : ROOT + 'contact.html';
 
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isTouch = window.matchMedia('(hover:none)').matches;
@@ -249,19 +250,36 @@ if ($('#footSocial')) $('#footSocial').innerHTML = (window.ICONS ? window.ICONS.
 
 $$('[data-social]').forEach(a => { a.href = SOCIAL_LINKS[a.dataset.social]; a.target = '_blank'; a.rel = 'noopener noreferrer'; });
 
-// -- search index  (third value: where it goes, for the entries that have a page)
+// -- search index  (name, kind, page)
 const INDEX = [
-  ['Web Development', 'service'], ['AI Agent Development', 'service'], ['SEO', 'service'],
-  ['GEO / AEO', 'service'], ['Cloud Migration', 'service'], ['Data & Analytics', 'service'],
-  ['Meridian Retail', 'case study'], ['Sable Health', 'case study'], ['Atlas Logistics', 'case study'],
-  ['Verso Legal', 'case study'], ['The 5D method', 'page', '#method'], ['Contact', 'page', 'contact.html']
+  ['Web Development', 'service', 'services/web-development.html'],
+  ['Custom Software', 'service', 'services/custom-software.html'],
+  ['Mobile Apps', 'service', 'services/mobile-apps.html'],
+  ['AI Agent Development', 'service', 'services/ai-agent-development.html'],
+  ['Cloud Migration', 'service', 'services/cloud-migration.html'],
+  ['Data & Analytics', 'service', 'services/data-analytics.html'],
+  ['Digital Transformation', 'service', 'services/digital-transformation.html'],
+  ['ERP Implementation', 'service', 'services/erp-implementation.html'],
+  ['CRM Implementation', 'service', 'services/crm-implementation.html'],
+  ['SEO', 'service', 'services/seo.html'],
+  ['GEO / AEO', 'service', 'services/geo-aeo.html'],
+  ['Paid Media', 'service', 'services/paid-media.html'],
+  ['Meridian Retail', 'case study', 'work/meridian-retail.html'],
+  ['Northbound', 'case study', 'work/northbound.html'],
+  ['Atlas Logistics', 'case study', 'work/atlas-logistics.html'],
+  ['Fieldnote', 'case study', 'work/fieldnote.html'],
+  ['Sable Health', 'case study', 'work/sable-health.html'],
+  ['Verso', 'case study', 'work/verso.html'],
+  ['The 5D method', 'page', 'method.html'], ['About', 'page', 'about.html'], ['Pricing', 'page', 'pricing.html'],
+  ['Blog', 'page', 'notes.html'], ['Free SEO check', 'tool', 'seo-check.html'], ['AI visibility check', 'tool', 'ai-visibility-check.html'],
+  ['Contact', 'page', 'contact.html']
 ];
 const results = $('#searchResults');
 function renderSearch(q = '') {
   if (!results) return;
   const list = INDEX.filter(([t]) => t.toLowerCase().includes(q.toLowerCase())).slice(0, 7);
   results.innerHTML = list.length
-    ? list.map(([t, k, href = '#']) => `<a href="${href}"><span>${t}</span><em>${k}</em></a>`).join('')
+    ? list.map(([t, k, href]) => `<a href="${ROOT}${href}"><span>${t}</span><em>${k}</em></a>`).join('')
     : '<a><span style="color:var(--fg-faint)"></span></a>';
   if (!list.length) $('span', results).textContent = `no matches for "${q}"`;   // typed text: never as HTML
 }
@@ -1061,6 +1079,41 @@ ${email}`;
     msg.className = 'cform__msg is-ok';
   });
 })();
+
+/* ============================================================
+   20 · SMALL-SCREEN MENU
+   ============================================================ */
+const navToggle = $('#navToggle'), mnav = $('#mnav');
+function setMenu(open) {
+  if (!navToggle) return;
+  mnav.classList.toggle('is-open', open);
+  navToggle.setAttribute('aria-expanded', String(open));
+}
+if (navToggle) {
+  navToggle.addEventListener('click', () => setMenu(!mnav.classList.contains('is-open')));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && mnav.classList.contains('is-open')) { setMenu(false); navToggle.focus(); }
+  });
+  document.addEventListener('pointerdown', e => { if (!nav.contains(e.target)) setMenu(false); });
+  document.addEventListener('focusin', e => { if (!nav.contains(e.target)) setMenu(false); });
+}
+
+/* ============================================================
+   21 · SELF-CHECKS
+   ============================================================ */
+$$('[data-check]').forEach(box => {
+  const items = $$('input', box);
+  box.addEventListener('change', () => {
+    const n = items.filter(i => i.checked).length, share = n / items.length;
+    $('[data-check-score]', box).textContent = n;
+    $('[data-check-bar]', box).style.transform = `scaleX(${share})`;
+    $('[data-check-text]', box).textContent =
+      share === 1 ? 'Nothing obvious to fix. Keep it that way.'
+      : share >= .7 ? 'A solid base. The gaps are worth closing one at a time.'
+      : share >= .4 ? 'Some of this is holding you back. Start at the top of the list.'
+      : 'There is a lot to gain here. Start with the first box you left empty.';
+  });
+});
 
 /* ============================================================
    BOOT

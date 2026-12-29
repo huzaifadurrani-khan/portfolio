@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-root="">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +9,10 @@
 <meta property="og:site_name" content="Huzaifa Khan">
 <meta property="og:title" content="Huzaifa Khan — your product partner. evolved.">
 <meta property="og:description" content="Web design &amp; software development. A five-phase method that transforms how your business runs on technology.">
-<meta name="twitter:card" content="summary">
+<meta property="og:url" content="https://huzaifadurrani-khan.github.io/portfolio/">
+<meta property="og:image" content="https://huzaifadurrani-khan.github.io/portfolio/images/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://huzaifadurrani-khan.github.io/portfolio/">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,6 +83,7 @@
       <button class="nav__icon" id="searchBtn" type="button" aria-label="Search">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       </button>
+      <button class="nav__icon nav__toggle" id="navToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><i></i><i></i></button>
       <a class="nav__cta" href="#contact" aria-label="message me" data-magnetic>
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2zm5.6 14.2c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1a13 13 0 01-6.5-5.7c-.5-.8-.8-1.7-.8-2.5 0-.9.5-1.4.7-1.6.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.5l-.4.5c-.1.2-.3.3-.1.6a9.6 9.6 0 003.9 3.3c.3.1.4.1.6-.1l.8-.9c.2-.2.3-.2.6-.1l1.8.9c.2.1.4.2.4.3s0 .9-.2 1.1z"/></svg>
         <span>message me</span>
@@ -87,34 +91,39 @@
     </div>
   </div>
 
+  <!-- SMALL SCREENS -->
+  <nav class="mnav" id="mnav" aria-label="Menu">
+    <a href="services.html">services</a><a href="work.html">case studies</a><a href="method.html">method</a><a href="about.html">about</a><a href="pricing.html">pricing</a><a href="notes.html">blog</a><a href="contact.html">contact</a>
+  </nav>
+
   <!-- MEGA MENUS -->
   <div class="mega" id="mega-services" data-panel="services">
     <div class="mega__inner">
-      <div class="mega__head"><span>services</span><a href="#">all services →</a></div>
+      <div class="mega__head"><span>services</span><a href="services.html">all services →</a></div>
       <div class="mega__cols">
         <div class="mega__col">
           <h4>software &amp; product</h4>
-          <a class="mcard" href="#"><span class="mcard__art" data-art="1"></span><b>Web Development</b><i>Sites built to be read by people and machines.</i><u>popular</u></a>
-          <a class="mcard" href="#"><span class="mcard__art" data-art="2"></span><b>Custom Software</b><i>Bespoke systems for awkward workflows.</i></a>
-          <a class="mcard" href="#"><span class="mcard__art" data-art="3"></span><b>Mobile Apps</b><i>Cross-platform, one codebase.</i></a>
+          <a class="mcard" href="services/web-development.html"><span class="mcard__art" data-art="1"></span><b>Web Development</b><i>Sites built to be read by people and machines.</i><u>popular</u></a>
+          <a class="mcard" href="services/custom-software.html"><span class="mcard__art" data-art="2"></span><b>Custom Software</b><i>Bespoke systems for awkward workflows.</i></a>
+          <a class="mcard" href="services/mobile-apps.html"><span class="mcard__art" data-art="3"></span><b>Mobile Apps</b><i>Cross-platform, one codebase.</i></a>
         </div>
         <div class="mega__col">
           <h4>cloud, data &amp; ai</h4>
-          <a class="mcard" href="#"><span class="mcard__art" data-art="4"></span><b>AI Agent Development</b><i>Production-grade agents, not demos.</i><u>popular</u></a>
-          <a class="mcard" href="#"><span class="mcard__art" data-art="5"></span><b>Cloud Migration</b><i>Move to AWS, Azure, Vercel.</i></a>
-          <a class="mcard" href="#"><span class="mcard__art" data-art="6"></span><b>Data &amp; Analytics</b><i>Turn scattered logs into decisions.</i></a>
+          <a class="mcard" href="services/ai-agent-development.html"><span class="mcard__art" data-art="4"></span><b>AI Agent Development</b><i>Production-grade agents, not demos.</i><u>popular</u></a>
+          <a class="mcard" href="services/cloud-migration.html"><span class="mcard__art" data-art="5"></span><b>Cloud Migration</b><i>Move to AWS, Azure, Vercel.</i></a>
+          <a class="mcard" href="services/data-analytics.html"><span class="mcard__art" data-art="6"></span><b>Data &amp; Analytics</b><i>Turn scattered logs into decisions.</i></a>
         </div>
         <div class="mega__col">
           <h4>business systems</h4>
-          <a class="mcard" href="#"><span class="mcard__art" data-art="7"></span><b>Digital Transformation</b><i>Rewire how your business runs.</i></a>
-          <a class="mcard" href="#"><span class="mcard__art" data-art="8"></span><b>ERP Implementation</b><i>ERP that ships this quarter.</i></a>
-          <a class="mcard" href="#"><span class="mcard__art" data-art="9"></span><b>CRM Implementation</b><i>Salesforce, HubSpot &amp; friends.</i></a>
+          <a class="mcard" href="services/digital-transformation.html"><span class="mcard__art" data-art="7"></span><b>Digital Transformation</b><i>Rewire how your business runs.</i></a>
+          <a class="mcard" href="services/erp-implementation.html"><span class="mcard__art" data-art="8"></span><b>ERP Implementation</b><i>ERP that ships this quarter.</i></a>
+          <a class="mcard" href="services/crm-implementation.html"><span class="mcard__art" data-art="9"></span><b>CRM Implementation</b><i>Salesforce, HubSpot &amp; friends.</i></a>
         </div>
         <div class="mega__col">
           <h4>growth (ai-era)</h4>
-          <a class="mcard" href="#"><span class="mcard__art" data-art="10"></span><b>SEO</b><i>Ranked on Google.</i><u>popular</u></a>
-          <a class="mcard" href="#"><span class="mcard__art" data-art="11"></span><b>GEO / AEO</b><i>Get cited by ChatGPT.</i></a>
-          <a class="mcard" href="#"><span class="mcard__art" data-art="12"></span><b>Paid Media</b><i>ROI-focused spend.</i></a>
+          <a class="mcard" href="services/seo.html"><span class="mcard__art" data-art="10"></span><b>SEO</b><i>Ranked on Google.</i><u>popular</u></a>
+          <a class="mcard" href="services/geo-aeo.html"><span class="mcard__art" data-art="11"></span><b>GEO / AEO</b><i>Get cited by ChatGPT.</i></a>
+          <a class="mcard" href="services/paid-media.html"><span class="mcard__art" data-art="12"></span><b>Paid Media</b><i>ROI-focused spend.</i></a>
         </div>
       </div>
     </div>
@@ -122,22 +131,22 @@
 
   <div class="mega mega--sm" id="mega-work" data-panel="work">
     <div class="mega__inner">
-      <div class="mega__head"><span>case studies</span><a href="contact.html">start a project →</a></div>
+      <div class="mega__head"><span>case studies</span><a href="work.html">all case studies →</a></div>
       <div class="mega__cols mega__cols--3">
         <div class="mega__col">
           <h4>commerce</h4>
-          <a class="mcard" href="#"><span class="mcard__art" data-art="13"></span><b>Meridian Retail</b><i>+218% organic revenue in 9 months.</i></a>
-          <a class="mcard" href="#"><span class="mcard__art" data-art="14"></span><b>Northbound</b><i>Headless replatform, 0.9s LCP.</i></a>
+          <a class="mcard" href="work/meridian-retail.html"><span class="mcard__art" data-art="13"></span><b>Meridian Retail</b><i>+218% organic revenue in 9 months.</i></a>
+          <a class="mcard" href="work/northbound.html"><span class="mcard__art" data-art="14"></span><b>Northbound</b><i>Headless replatform, 0.9s LCP.</i></a>
         </div>
         <div class="mega__col">
           <h4>platforms</h4>
-          <a class="mcard" href="#"><span class="mcard__art" data-art="15"></span><b>Atlas Logistics</b><i>Fleet telemetry, 40k events/min.</i></a>
-          <a class="mcard" href="#"><span class="mcard__art" data-art="16"></span><b>Fieldnote</b><i>Offline-first field ops app.</i></a>
+          <a class="mcard" href="work/atlas-logistics.html"><span class="mcard__art" data-art="15"></span><b>Atlas Logistics</b><i>Fleet telemetry, 40k events/min.</i></a>
+          <a class="mcard" href="work/fieldnote.html"><span class="mcard__art" data-art="16"></span><b>Fieldnote</b><i>Offline-first field ops app.</i></a>
         </div>
         <div class="mega__col">
           <h4>ai</h4>
-          <a class="mcard" href="#"><span class="mcard__art" data-art="17"></span><b>Sable Health</b><i>Triage agent, 71% deflection.</i></a>
-          <a class="mcard" href="#"><span class="mcard__art" data-art="18"></span><b>Verso</b><i>RAG over 2M legal docs.</i></a>
+          <a class="mcard" href="work/sable-health.html"><span class="mcard__art" data-art="17"></span><b>Sable Health</b><i>Triage agent, 71% deflection.</i></a>
+          <a class="mcard" href="work/verso.html"><span class="mcard__art" data-art="18"></span><b>Verso</b><i>RAG over 2M legal docs.</i></a>
         </div>
       </div>
     </div>
@@ -149,15 +158,15 @@
       <div class="mega__cols mega__cols--3">
         <div class="mega__col">
           <h4>studio</h4>
-          <a class="mlink" href="#">About</a><a class="mlink" href="#method">Method</a><a class="mlink" href="#">Process</a><a class="mlink" href="#">Pricing</a>
+          <a class="mlink" href="about.html">About</a><a class="mlink" href="#method">Method</a><a class="mlink" href="method.html">Process</a><a class="mlink" href="pricing.html">Pricing</a>
         </div>
         <div class="mega__col">
           <h4>resources</h4>
-          <a class="mlink" href="#">Blog</a><a class="mlink" href="#">Free SEO check</a><a class="mlink" href="#">AI visibility check</a><a class="mlink" href="#">llms.txt</a>
+          <a class="mlink" href="notes.html">Blog</a><a class="mlink" href="seo-check.html">Free SEO check</a><a class="mlink" href="ai-visibility-check.html">AI visibility check</a><a class="mlink" href="llms.txt">llms.txt</a>
         </div>
         <div class="mega__col">
           <h4>connect</h4>
-          <a class="mlink" href="#" data-social="linkedin">LinkedIn</a><a class="mlink" href="#" data-social="github">GitHub</a><a class="mlink" href="#">Behance</a><a class="mlink" href="#">Instagram</a>
+          <a class="mlink" href="#" data-social="linkedin">LinkedIn</a><a class="mlink" href="#" data-social="github">GitHub</a>
         </div>
       </div>
     </div>
@@ -383,15 +392,15 @@
   <div class="foot__cols">
     <div class="foot__col">
       <h3>popular services</h3>
-      <a href="#">Web Development</a><a href="#">AI Agent Development</a><a href="#">SEO</a><a href="#">GEO / AEO</a><a href="#">Paid Media</a><a class="strong" href="#">All services →</a>
+      <a href="services/web-development.html">Web Development</a><a href="services/ai-agent-development.html">AI Agent Development</a><a href="services/seo.html">SEO</a><a href="services/geo-aeo.html">GEO / AEO</a><a href="services/paid-media.html">Paid Media</a><a class="strong" href="services.html">All services →</a>
     </div>
     <div class="foot__col">
       <h3>studio</h3>
-      <a href="#">About</a><a href="#method">Method</a><a href="contact.html">Contact</a><a href="#">Blog</a><a href="#contact">Contact</a>
+      <a href="about.html">About</a><a href="#method">Method</a><a href="contact.html">Contact</a><a href="notes.html">Blog</a><a href="#contact">Contact</a>
     </div>
     <div class="foot__col">
       <h3>quick links</h3>
-      <a href="#reviews">Reviews</a><a href="#">Free SEO check</a><a href="#">AI visibility check</a><a href="#">Sitemap</a><a href="#">llms.txt</a>
+      <a href="#reviews">Reviews</a><a href="seo-check.html">Free SEO check</a><a href="ai-visibility-check.html">AI visibility check</a><a href="sitemap.html">Sitemap</a><a href="llms.txt">llms.txt</a>
     </div>
     <div class="foot__col foot__col--meta">
       <h3>built with</h3>
@@ -406,7 +415,7 @@
 
   <div class="foot__base">
     <span>© 2026 HUZAIFA KHAN — BUILT TO EVOLVE</span>
-    <span class="foot__legal"><a href="#">Privacy policy</a><a href="#">Terms</a><a href="#">Cookies</a></span>
+    <span class="foot__legal"><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms</a><a href="privacy.html#cookies">Cookies</a></span>
   </div>
 </footer>
 
