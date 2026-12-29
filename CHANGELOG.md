@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — more pages
+
+- 34 new pages: 12 services, 6 case studies, method, about, pricing, blog with 4 notes, two self-checks, privacy, terms, sitemap and 404
+- Every menu, footer and search link now opens a page; the Behance and Instagram links are gone because there are no profiles to point to
+- Menu button on screens below 1100 px
+- Link preview picture, canonical addresses, `sitemap.xml`, `llms.txt`
+- The accent word in headings keeps its colour when motion is reduced
+
 ## 1.1.0 — 2026-12-29
 
 No change to the design, layout or content.

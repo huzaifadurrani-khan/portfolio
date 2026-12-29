@@ -8,6 +8,8 @@ No build step. Open `index.html`, or serve the folder:
 python -m http.server 5891
 ```
 
+The inner pages are generated. Edit `src/content.mjs` (texts) or `index.html` (menu, footer), then run `node build.mjs`.
+
 Check links, ids and script hashes with `node --test` (Node 20 or newer, nothing to install).
 
 Your email, WhatsApp number and profile links are set once, in `CONTACT` at the top of `main.js`.
@@ -29,6 +31,7 @@ Smooth scrolling is a small hand-rolled lerp loop rather than a library.
 | `contact.html` | contact page and form |
 | `styles.css` | all styling; chapter-scoped design tokens |
 | `main.js` | every behaviour, in numbered sections |
+| `build.mjs`, `src/content.mjs` | generator and texts of the inner pages |
 | `icons.js` | brand marks (Simple Icons) |
 | `tests/` | static checks |
 
