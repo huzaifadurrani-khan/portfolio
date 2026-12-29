@@ -77,7 +77,10 @@ ${SCRIPTS.join('\n')}
 
 /* ---------- pieces ---------- */
 const crumbs = (...c) => `<nav class="crumbs" aria-label="Breadcrumb">${c.map(([t, h]) => h ? `<a href="${h}">${t}</a><i aria-hidden="true">/</i>` : `<span aria-current="page">${esc(t)}</span>`).join('')}</nav>`;
+const SHAPES = ['ring', 'cube', 'knot', 'helix', 'wave'];
+let turn = 0;   // each page gets the next shape
 const head = (eyebrow, title, lead, trail) => `<section class="page__head page__head--inner">
+  <canvas class="page__cloud" data-cloud="${SHAPES[turn++ % SHAPES.length]}" data-alpha=".38" aria-hidden="true"></canvas>
   ${trail}
   <span class="eyebrow" data-scramble>[ ${eyebrow} ]</span>
   <h1 class="page__h">${words(title)}</h1>
