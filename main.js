@@ -337,7 +337,8 @@ function runIntro() {
 
 function afterIntro() {
   if (REDUCED) { ScrollTrigger.refresh(); return; }
-  gsap.from('.nav__pill', { y: -70, opacity: 0, duration: 1, delay: .15, ease: 'expo.out' });
+  // coming from another page of this site the bar is already there: leave it be
+  if (!document.referrer.startsWith(location.origin)) gsap.from('.nav__pill', { y: -70, opacity: 0, duration: 1, delay: .15, ease: 'expo.out' });
   if (!$('.hero__title')) { ScrollTrigger.refresh(); return; }   // subpage: nothing else to stage
   // hero title char reveal
   const chars = [];
@@ -790,7 +791,8 @@ $$('.marquee').forEach((m, i) => {
     x += dir * (base + boost);
     if (dir < 0 && x <= -w) x += w;
     if (dir > 0 && x >= 0) x -= w;
-    row.style.transform = `translate3d(${x}px,0,0)`;
+    boost *= 0.96;                              // settle once scrolling stops
+    row.style.transform = `translate3d(${x}px,0,0) skewX(${(dir * boost * 1.6).toFixed(2)}deg)`;
     requestAnimationFrame(run);
   })();
 });
@@ -893,6 +895,8 @@ if (MOTION && !REDUCED) $$('[data-count]').forEach(el => {
         if (ghost) ghost.style.transform = `translate(-50%,-52%) translateX(${local * 26}vw)`;
         el.querySelector('.phase__t').style.transform = `translateX(${local * -7}vw)`;
         el.style.opacity = String(1 - Math.min(Math.abs(local), 1) * 0.28);
+        // panels turn past like the faces of a drum
+        if (!REDUCED) el.style.transform = local ? `perspective(1600px) rotateY(${(local * 24).toFixed(2)}deg)` : '';
       });
     }
   });

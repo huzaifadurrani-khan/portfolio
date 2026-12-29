@@ -13,6 +13,15 @@
 - Method: a 3D point cloud changes shape with each phase (dust, wave, cube, ring, knot); wide screens only
 - A helix beside "every business deserves to evolve", a wave behind the contact heading
 - All of it is off when motion is reduced, and stops drawing when out of view
+## Unreleased — component motion
+
+- Headline letters move aside for the pointer
+- Cards tilt in 3D, with a light that follows the pointer; forms get the light only
+- Method panels turn in depth as they pass
+- Page-to-page transitions with the navigation bar staying in place (browsers without support simply load the page)
+- Buttons respond to being pressed; the marquees lean with scroll speed and settle
+- The scroll cue moved to the corner, off the intro text
+- Mouse effects are off on touch screens, and everything is off when motion is reduced
 - The accent word in headings keeps its colour when motion is reduced
 
 ## 1.1.0 — 2026-12-29
