@@ -5,6 +5,15 @@
 (() => {
 'use strict';
 
+/* If the CDN is blocked, stand-ins that do nothing keep the page readable
+   and the contact form working instead of leaving the intro on screen. */
+const MOTION = !!(window.gsap && window.ScrollTrigger);
+const chain = { to: () => chain, set: () => chain };
+const gsap = MOTION ? window.gsap
+  : { registerPlugin() {}, to() {}, from() {}, fromTo() {}, set() {}, timeline: () => chain };
+const ScrollTrigger = MOTION ? window.ScrollTrigger : { create() {}, update() {}, refresh() {} };
+if (!MOTION) document.documentElement.classList.add('no-motion');
+
 gsap.registerPlugin(ScrollTrigger);
 
 /* ── EDIT ME ────────────────────────────────────────────────
@@ -38,6 +47,9 @@ const Smooth = (() => {
 
   function onWheel(e) {
     if (!enabled || document.body.classList.contains('locked')) return;
+    if (e.ctrlKey) return;                      // browser zoom
+    const field = e.target.closest('textarea');
+    if (field && field.scrollHeight > field.clientHeight) return;
     e.preventDefault();
     const d = e.deltaMode === 1 ? e.deltaY * 18 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
     target = clamp(target + d, 0, maxY());
@@ -86,21 +98,25 @@ const Smooth = (() => {
   };
 })();
 
-// anchor links
-$$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+// anchor links (delegated, so search results are covered too)
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a) return;
   const id = a.getAttribute('href');
-  if (id === '#' || id.length < 2) return;
+  if (id === '#') { e.preventDefault(); return; }   // no page yet: don't throw the visitor to the top
   const el = $(id);
   if (!el) return;
   e.preventDefault();
   closeAllMenus();
+  closeSearch();
+  if (a.classList.contains('skip')) el.focus({ preventScroll: true });
   const y = id === '#top' ? 0 : el.getBoundingClientRect().top + window.scrollY - 20;
-  if (REDUCED || isTouch) { window.scrollTo({ top: y, behavior: 'smooth' }); }
+  if (REDUCED || isTouch || !MOTION) { Smooth.to(y, true); window.scrollTo({ top: y, behavior: REDUCED ? 'auto' : 'smooth' }); }
   else gsap.to({ v: Smooth.target }, {
     v: y, duration: 1.15, ease: 'power3.inOut',
     onUpdate() { Smooth.to(this.targets()[0].v, true); }
   });
-}));
+});
 
 /* ============================================================
    2 · TEXT UTILITIES
@@ -111,6 +127,7 @@ function scramble(el, finalText) {
   const from = el.dataset._orig ?? el.textContent;
   el.dataset._orig = from;
   const text = finalText ?? from;
+  if (REDUCED) { el.textContent = text; return; }
   const queue = [];
   for (let i = 0; i < text.length; i++) {
     const start = Math.floor(Math.random() * 14);
@@ -138,6 +155,12 @@ function scramble(el, finalText) {
 function splitChars(el) {
   if (el.dataset._split) return $$('.ch', el);
   el.dataset._split = '1';
+  // screen readers get the whole heading, not one letter at a time
+  const heading = el.closest('h1,h2');
+  if (heading && !heading.hasAttribute('aria-label')) {
+    heading.setAttribute('aria-label', heading.textContent.trim().replace(/\s+/g, ' '));
+  }
+  el.setAttribute('aria-hidden', 'true');
   const txt = el.textContent;
   el.textContent = '';
   const out = [];
@@ -178,8 +201,8 @@ const PHRASES = ['BUILT TO EVOLVE', 'CLARITY BEFORE CODE', 'MEASURED TRUTH', 'AD
 const JP = ['進化する', '明快さ', '真実', '導入', '提携', '限界なし', '出荷する'];
 
 function fillMarquee(el, items, sep) {
-  const make = () => items.map(t => `<span>${t}${sep ? `<i style="color:var(--pink);font-style:normal;margin-left:22px">${sep}</i>` : ''}</span>`).join('');
-  el.innerHTML = make() + make() + make();
+  const make = hidden => items.map(t => `<span${hidden ? ' aria-hidden="true"' : ''}>${t}${sep ? `<i style="color:var(--pink);font-style:normal;margin-left:22px">${sep}</i>` : ''}</span>`).join('');
+  el.innerHTML = make() + make(true) + make(true);
 }
 if ($('#mq1')) fillMarquee($('#mq1'), TECH, '✦');
 if ($('#mq2')) fillMarquee($('#mq2'), PHRASES.map((p, i) => `${p} <i style="opacity:.45">${JP[i]}</i>`), '·');
@@ -201,8 +224,8 @@ const REVIEWS = [
   { t: 'The AI agent handles 70% of our intake. What impressed me was that he talked us out of the expensive version first.', n: 'Tomás Rivera', r: 'GM · Sable Health', c: '#be123c' },
   { t: 'Fast, precise, and refreshingly honest about trade-offs. Our load times went from four seconds to under one.', n: 'Ayesha Noor', r: 'Head of Digital · Meridian', c: '#0369a1' }
 ];
-if ($('#reviewTrack')) $('#reviewTrack').innerHTML = [...REVIEWS, ...REVIEWS].map(r => `
-  <article class="rev">
+if ($('#reviewTrack')) $('#reviewTrack').innerHTML = [...REVIEWS, ...REVIEWS].map((r, i) => `
+  <article class="rev"${i < REVIEWS.length ? '' : ' aria-hidden="true"'}>
     <div class="rev__top">${GOOGLE_G}google reviews</div>
     <div class="rev__stars">★★★★★</div>
     <p class="rev__body">"${r.t}"</p>
@@ -220,24 +243,27 @@ const SOCIAL_LINKS = { linkedin: CONTACT.linkedin, github: CONTACT.github };
 if ($('#footSocial')) $('#footSocial').innerHTML = (window.ICONS ? window.ICONS.social : [])
   .filter(([name]) => SOCIAL_LINKS[name])
   .map(([name, slug, color]) =>
-    `<a class="fsoc" href="${SOCIAL_LINKS[name]}" target="_blank" rel="noopener noreferrer">
+    `<a class="fsoc" href="${SOCIAL_LINKS[name]}" target="_blank" rel="noopener noreferrer" aria-label="${name}">
        ${window.ICONS.svg(slug, color, 15)}<span data-scramble-late>${name}</span></a>`)
   .join('');
 
-// -- search index
+$$('[data-social]').forEach(a => { a.href = SOCIAL_LINKS[a.dataset.social]; a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+
+// -- search index  (third value: where it goes, for the entries that have a page)
 const INDEX = [
   ['Web Development', 'service'], ['AI Agent Development', 'service'], ['SEO', 'service'],
   ['GEO / AEO', 'service'], ['Cloud Migration', 'service'], ['Data & Analytics', 'service'],
   ['Meridian Retail', 'case study'], ['Sable Health', 'case study'], ['Atlas Logistics', 'case study'],
-  ['Verso Legal', 'case study'], ['The 5D method', 'page'], ['Contact', 'page']
+  ['Verso Legal', 'case study'], ['The 5D method', 'page', '#method'], ['Contact', 'page', 'contact.html']
 ];
 const results = $('#searchResults');
 function renderSearch(q = '') {
   if (!results) return;
   const list = INDEX.filter(([t]) => t.toLowerCase().includes(q.toLowerCase())).slice(0, 7);
   results.innerHTML = list.length
-    ? list.map(([t, k]) => `<a href="#"><span>${t}</span><em>${k}</em></a>`).join('')
-    : `<a href="#"><span style="color:var(--fg-faint)">no matches for "${q}"</span></a>`;
+    ? list.map(([t, k, href = '#']) => `<a href="${href}"><span>${t}</span><em>${k}</em></a>`).join('')
+    : '<a><span style="color:var(--fg-faint)"></span></a>';
+  if (!list.length) $('span', results).textContent = `no matches for "${q}"`;   // typed text: never as HTML
 }
 renderSearch();
 
@@ -267,7 +293,7 @@ function finishIntro() {
 function runIntro() {
   const intro = $('#intro'), count = $('#introCount'), bar = $('#introBar');
   if (!intro) { finishIntro(); return; }
-  if (REDUCED || introAlreadySeen()) { finishIntro(); return; }
+  if (REDUCED || !MOTION || introAlreadySeen()) { finishIntro(); return; }
 
   document.body.classList.add('locked');
   Smooth.stop();
@@ -292,6 +318,7 @@ function runIntro() {
 }
 
 function afterIntro() {
+  if (REDUCED) { ScrollTrigger.refresh(); return; }
   gsap.from('.nav__pill', { y: -70, opacity: 0, duration: 1, delay: .15, ease: 'expo.out' });
   if (!$('.hero__title')) { ScrollTrigger.refresh(); return; }   // subpage: nothing else to stage
   // hero title char reveal
@@ -358,6 +385,7 @@ const nav = $('#nav');
 let openTimer;
 
 function closeAllMenus() {
+  $$('.nav__item > button').forEach(b => b.setAttribute('aria-expanded', 'false'));
   $$('.mega').forEach(m => m.classList.remove('is-open'));
   $$('.nav__item').forEach(i => i.classList.remove('is-open'));
 }
@@ -368,7 +396,8 @@ $$('.nav__item').forEach(item => {
     closeAllMenus();
     item.classList.add('is-open');
     panel.classList.add('is-open');
-    gsap.fromTo(panel.querySelectorAll('.mcard,.mlink'),
+    item.querySelector('button').setAttribute('aria-expanded', 'true');
+    if (!REDUCED) gsap.fromTo(panel.querySelectorAll('.mcard,.mlink'),
       { y: 14, opacity: 0 },
       { y: 0, opacity: 1, duration: .5, stagger: .022, ease: 'power3.out', overwrite: true });
   };
@@ -382,7 +411,14 @@ $$('.nav__item').forEach(item => {
     panel.classList.contains('is-open') ? closeAllMenus() : open();
   });
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAllMenus(); closeSearch(); } });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const panel = document.activeElement.closest('.mega');
+  if (panel) $(`.nav__item[data-menu="${panel.dataset.panel}"] > button`).focus();
+  closeAllMenus(); closeSearch();
+});
+// tabbing out of the nav closes whatever menu was open
+document.addEventListener('focusin', e => { if (!nav.contains(e.target)) closeAllMenus(); });
 
 // Buttons and nav links get the colour wipe only — no text scrambling on
 // hover, which read as glitching mid-interaction.
@@ -398,13 +434,28 @@ ScrollTrigger.create({
    ============================================================ */
 const searchEl = $('#search'), searchInput = $('#searchInput');
 const hasSearch = !!(searchEl && searchInput);
-function openSearch() { if (!hasSearch) return; searchEl.classList.add('is-open'); setTimeout(() => searchInput.focus(), 80); }
-function closeSearch() { if (!hasSearch) return; searchEl.classList.remove('is-open'); searchInput.blur(); }
+let searchOpener = null;
+function openSearch() { if (!hasSearch) return; searchOpener = document.activeElement; searchEl.classList.add('is-open'); setTimeout(() => searchInput.focus(), 80); }
+function closeSearch() {
+  if (!hasSearch || !searchEl.classList.contains('is-open')) return;
+  searchEl.classList.remove('is-open');
+  searchInput.blur();
+  if (searchOpener) searchOpener.focus({ preventScroll: true });
+}
 if (hasSearch) {
   const sb = $('#searchBtn');
   if (sb) sb.addEventListener('click', openSearch);
   searchEl.addEventListener('click', e => { if (e.target === searchEl) closeSearch(); });
   searchInput.addEventListener('input', e => renderSearch(e.target.value));
+  // keep Tab inside the overlay while it is open
+  searchEl.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const stops = [searchInput, ...$$('a[href]', results)];
+    const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
+    if (document.activeElement !== edge) return;
+    e.preventDefault();
+    (e.shiftKey ? stops[stops.length - 1] : stops[0]).focus();
+  });
 }
 document.addEventListener('keydown', e => {
   if (e.key === '/' && !/input|textarea/i.test(e.target.tagName)) { e.preventDefault(); openSearch(); }
@@ -460,7 +511,9 @@ function buildGlobe() {
   };
 
   // --- three setup
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); }
+  catch (e) { canvas.style.display = 'none'; return null; }   // no WebGL: carry on without the globe
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
@@ -595,8 +648,14 @@ function buildGlobe() {
   }
   size(); window.addEventListener('resize', size);
 
+  // draw only while the hero is on screen
+  let onScreen = true;
+  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; }).observe(canvas);
+
   const state = { spin: 0, scale: 1, drift: 0 };
   (function tick() {
+    requestAnimationFrame(tick);
+    if (!onScreen) return;
     if (!dragging) spinVel = lerp(spinVel, IDLE, 0.025);   // coast, then resume drift
     state.spin += spinVel;
     group.rotation.y = arcs.rotation.y = state.spin;
@@ -609,7 +668,6 @@ function buildGlobe() {
     arcs.scale.setScalar(state.scale);
     rings.scale.setScalar(state.scale);
     renderer.render(scene, camera);
-    requestAnimationFrame(tick);
   })();
 
   return state;
@@ -656,7 +714,9 @@ if (railFill && railPct) ScrollTrigger.create({
 $$('.marquee').forEach((m, i) => {
   const row = m.querySelector('.marquee__row');
   const dir = m.classList.contains('marquee--rev') ? 1 : -1;
-  const w = row.scrollWidth / 3;
+  let w = row.scrollWidth / 3;
+  if (REDUCED) return;
+  if (document.fonts) document.fonts.ready.then(() => { w = row.scrollWidth / 3; });   // the web font changes the width
   let x = dir < 0 ? 0 : -w;
   const base = 0.45 + i * 0.06;
   let boost = 0;
@@ -676,7 +736,8 @@ $$('.marquee').forEach((m, i) => {
 /* ============================================================
    13 · COUNTERS
    ============================================================ */
-$$('[data-count]').forEach(el => {
+if (MOTION && !REDUCED) $$('[data-count]').forEach(el => {
+  el.textContent = '0';   // the markup holds the real figure; count up to it
   const to = +el.dataset.count, dec = +(el.dataset.dec || 0);
   ScrollTrigger.create({
     trigger: el, start: 'top 92%', once: true,
@@ -694,13 +755,14 @@ $$('[data-count]').forEach(el => {
   const track = $('#reviewTrack');
   if (!track) return;
   const half = () => track.scrollWidth / 2;
-  let x = 0, drag = false, startX = 0, startPos = 0, vel = 0, auto = 0.42;
+  let x = 0, drag = false, startX = 0, startPos = 0, vel = 0, auto = REDUCED ? 0 : 0.42, pressed = null;
   const apply = () => { track.style.transform = `translate3d(${x}px,0,0)`; };
 
   function wrap() { const h = half(); if (x <= -h) x += h; if (x > 0) x -= h; }
 
   track.addEventListener('pointerdown', e => {
     drag = true; startX = e.clientX; startPos = x; vel = 0;
+    pressed = e.target.closest('.rev');
     track.classList.add('is-drag'); track.setPointerCapture(e.pointerId);
   });
   track.addEventListener('pointermove', e => {
@@ -709,7 +771,11 @@ $$('[data-count]').forEach(el => {
     vel = nx - x; x = nx; wrap(); apply();
   });
   const end = () => { drag = false; track.classList.remove('is-drag'); };
-  track.addEventListener('pointerup', end);
+  track.addEventListener('pointerup', e => {
+    end();
+    // a tap, not a drag: show the full review (long ones are cut at four lines on phones)
+    if (pressed && Math.abs(e.clientX - startX) < 6) pressed.classList.toggle('is-open');
+  });
   track.addEventListener('pointercancel', end);
   track.addEventListener('mouseleave', end);
 
@@ -829,7 +895,7 @@ $$('[data-reveal]').forEach(el => {
 });
 
 // headline char reveals (outside hero)
-$$('.friction__h [data-split], .deserve__h [data-split], .page__h [data-split]').forEach(w => {
+if (MOTION && !REDUCED) $$('.friction__h [data-split], .deserve__h [data-split], .page__h [data-split]').forEach(w => {
   const chars = splitChars(w);
   gsap.set(chars, { yPercent: 110, opacity: 0, filter: 'blur(10px)' });
   gsap.to(chars, {
@@ -840,7 +906,7 @@ $$('.friction__h [data-split], .deserve__h [data-split], .page__h [data-split]')
 });
 
 // eyebrows + footer socials scramble into view
-$$('.eyebrow[data-scramble], [data-scramble-late]').forEach(el => {
+if (MOTION && !REDUCED) $$('.eyebrow[data-scramble], [data-scramble-late]').forEach(el => {
   const finalText = el.textContent;
   el.textContent = '';
   ScrollTrigger.create({
@@ -858,7 +924,7 @@ $$('.case').forEach((el, i) => {
 });
 
 // footer columns
-$$('.foot__col').forEach((el, i) => {
+if (!REDUCED) $$('.foot__col').forEach((el, i) => {
   gsap.from(el, {
     y: 24, opacity: 0, duration: .8, delay: i * .06, ease: 'power3.out',
     scrollTrigger: { trigger: '.foot__cols', start: 'top 90%', once: true }
@@ -910,6 +976,7 @@ $$('.foot__col').forEach((el, i) => {
   const easeOut = t => 1 - Math.pow(1 - t, 3);
 
   (function draw() {
+    if (!drops.length) { requestAnimationFrame(draw); return; }   // nothing on screen to paint
     ctx.clearRect(0, 0, innerWidth, innerHeight);
     const now = performance.now();
     const reach = Math.max(innerWidth, innerHeight) * 0.42;
@@ -941,7 +1008,7 @@ $$('.foot__col').forEach((el, i) => {
    19 · CONTACT WIRING
    ============================================================ */
 // WhatsApp CTA -> wa.me, or the contact page while no number is set
-$$('.nav__cta').forEach(a => {
+$$('.nav__cta, [data-whatsapp]').forEach(a => {
   a.href = WHATSAPP;
   if (WHATSAPP.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
 });
@@ -960,14 +1027,22 @@ $$('[data-mailto]').forEach(a => { a.href = MAILTO; });
     const data = new FormData(form);
     const name = (data.get('name') || '').toString().trim();
     const email = (data.get('email') || '').toString().trim();
+    const company = (data.get('company') || '').toString().trim();
     const body = (data.get('message') || '').toString().trim();
+    const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
+
+    // mark what needs fixing and take the visitor to the first one
+    const bad = { name: !name, email: !emailOk, message: !body };
+    Object.keys(bad).forEach(k => form.elements[k].setAttribute('aria-invalid', String(bad[k])));
+    const first = Object.keys(bad).find(k => bad[k]);
+    if (first) form.elements[first].focus();
 
     if (!name || !email || !body) {
       msg.textContent = 'Please fill in all three fields.';
       msg.className = 'cform__msg is-err';
       return;
     }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    if (!emailOk) {
       msg.textContent = 'That email address looks incomplete.';
       msg.className = 'cform__msg is-err';
       return;
@@ -977,7 +1052,7 @@ $$('[data-mailto]').forEach(a => { a.href = MAILTO; });
     const lines = `${body}
 
 —
-${name}
+${name}${company ? `\n${company}` : ''}
 ${email}`;
     window.location.href =
       `${MAILTO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines)}`;

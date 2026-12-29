@@ -8,6 +8,10 @@ No build step. Open `index.html`, or serve the folder:
 python -m http.server 5891
 ```
 
+Check links, ids and script hashes with `node --test` (Node 20 or newer, nothing to install).
+
+Your email, WhatsApp number and profile links are set once, in `CONTACT` at the top of `main.js`.
+
 ## Stack
 
 Vanilla HTML/CSS/JS. Three dependencies, all from cdnjs:
@@ -22,8 +26,11 @@ Smooth scrolling is a small hand-rolled lerp loop rather than a library.
 | | |
 |---|---|
 | `index.html` | markup + the `ink-edge` SVG filter |
+| `contact.html` | contact page and form |
 | `styles.css` | all styling; chapter-scoped design tokens |
 | `main.js` | every behaviour, in numbered sections |
+| `icons.js` | brand marks (Simple Icons) |
+| `tests/` | static checks |
 
 ## How it works
 
@@ -61,8 +68,8 @@ marquee, magnetic buttons, a drag carousel, arc text on an SVG path, and a mega-
 
 ## Accessibility & performance
 
-- `prefers-reduced-motion` disables the intro, the reveals, the ripples and the
-  (expensive) SVG filter, and resolves everything to its final state
+- `prefers-reduced-motion` disables the intro, the reveals, the globe, the ripples,
+  the marquees, the review carousel and the (expensive) SVG filter, and resolves everything to its final state
 - Intro plays once per session; `?nointro=1` skips it
 - Globe drops to ~46k points under 760px and uses `touch-action: pan-y` so it
   never traps page scrolling

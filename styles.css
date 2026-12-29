@@ -102,6 +102,16 @@ ul{margin:0;padding:0;list-style:none}
 h1,h2,h3,h4,h5{margin:0;font-weight:800;letter-spacing:-.045em;line-height:.95}
 p{margin:0}
 
+/* skip link — off screen until a keyboard user tabs to it */
+.skip{position:fixed;top:-100px;left:16px;z-index:1100;padding:14px 20px;border-radius:999px;
+  background:var(--fg);color:var(--bg)}
+.skip:focus{top:16px}
+main:focus{outline:none}
+
+/* GSAP could not be loaded: show everything, and let the method rail scroll */
+.no-motion [data-reveal]{opacity:1;transform:none;filter:none}
+.no-motion .method__viewport{overflow-x:auto}
+
 ::selection{background:var(--pink);color:#fff}
 
 /* dotted grid backdrop --------------------------------------
@@ -203,10 +213,11 @@ p{margin:0}
   transform:translateX(-50%);
   opacity:0;pointer-events:none;
   clip-path:inset(0 0 100% 0 round 22px);
-  transition:opacity .35s var(--ease),clip-path .55s var(--ease);
+  visibility:hidden;   /* keeps the closed menu out of the tab order */
+  transition:opacity .35s var(--ease),clip-path .55s var(--ease),visibility 0s .55s;
 }
 .mega--sm{width:min(980px,calc(100vw - 32px))}
-.mega.is-open{opacity:1;pointer-events:auto;clip-path:inset(0 0 0 0 round 22px)}
+.mega.is-open{visibility:visible;transition-delay:0s;opacity:1;pointer-events:auto;clip-path:inset(0 0 0 0 round 22px)}
 .mega__inner{
   background:rgba(13,13,16,.94);border:1px solid rgba(255,255,255,.08);
   border-radius:22px;padding:22px 24px 26px;
@@ -250,8 +261,9 @@ p{margin:0}
 .search{position:fixed;inset:0;z-index:700;background:rgba(6,6,8,.82);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   display:flex;align-items:flex-start;justify-content:center;padding-top:16vh;
-  opacity:0;pointer-events:none;transition:opacity .4s var(--ease)}
-.search.is-open{opacity:1;pointer-events:auto}
+  opacity:0;pointer-events:none;visibility:hidden;
+  transition:opacity .4s var(--ease),visibility 0s .4s}
+.search.is-open{visibility:visible;transition-delay:0s;opacity:1;pointer-events:auto}
 .search__box{width:min(640px,90vw)}
 .search__field{display:flex;align-items:center;gap:12px;padding:16px 20px;border-radius:14px;
   background:rgba(20,20,24,.9);border:1px solid rgba(255,255,255,.1)}
@@ -392,6 +404,7 @@ p{margin:0}
 .rev__stars{margin:12px 0 10px;color:#ffc14d;font-size:10px;letter-spacing:.24em}
 .rev__body{font-size:12px;line-height:1.7;color:var(--fg-dim);font-style:italic;
   display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.rev.is-open .rev__body{-webkit-line-clamp:none}
 .rev__more{margin-top:12px;font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--pink)}
 .rev__who{margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft);
   display:flex;align-items:center;gap:10px}
@@ -504,7 +517,7 @@ p{margin:0}
 
 .foot__cols{width:min(1360px,92vw);margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);
   gap:34px;padding-bottom:54px}
-.foot__col h5{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--fg-faint);
+.foot__col h3{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--fg-faint);
   font-weight:400;margin-bottom:16px}
 .foot__col a{display:block;padding:6px 0;font-size:12px;color:var(--fg-dim);
   transition:color .3s,padding-left .35s var(--ease)}

@@ -5,12 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact — Huzaifa Khan</title>
 <meta name="description" content="Tell me what's slowing your product down and I'll map the fix.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Huzaifa Khan">
+<meta property="og:title" content="Contact — Huzaifa Khan">
+<meta property="og:description" content="Tell me what's slowing your product down and I'll map the fix.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<noscript><style>.intro{display:none}[data-reveal]{opacity:1;transform:none;filter:none}</style></noscript>
 </head>
 <body class="page">
+<a class="skip" href="#main">Skip to content</a>
 
 <!-- ══════════ NAV ══════════ -->
 <header class="nav" id="nav">
@@ -27,15 +35,15 @@
     </nav>
 
     <div class="nav__right">
-      <a class="nav__cta" href="contact.html" data-magnetic>
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2zm5.6 14.2c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1a13 13 0 01-6.5-5.7c-.5-.8-.8-1.7-.8-2.5 0-.9.5-1.4.7-1.6.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.5l-.4.5c-.1.2-.3.3-.1.6a9.6 9.6 0 003.9 3.3c.3.1.4.1.6-.1l.8-.9c.2-.2.3-.2.6-.1l1.8.9c.2.1.4.2.4.3s0 .9-.2 1.1z"/></svg>
+      <a class="nav__cta" href="contact.html" aria-label="message me" data-magnetic>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2zm5.6 14.2c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1a13 13 0 01-6.5-5.7c-.5-.8-.8-1.7-.8-2.5 0-.9.5-1.4.7-1.6.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.5l-.4.5c-.1.2-.3.3-.1.6a9.6 9.6 0 003.9 3.3c.3.1.4.1.6-.1l.8-.9c.2-.2.3-.2.6-.1l1.8.9c.2.1.4.2.4.3s0 .9-.2 1.1z"/></svg>
         <span>message me</span>
       </a>
     </div>
   </div>
 </header>
 
-<main class="chapter chapter--dark">
+<main class="chapter chapter--dark" id="main" tabindex="-1">
 <section class="page__head">
   <span class="eyebrow" data-scramble>[ let's talk ]</span>
   <h1 class="page__h">
@@ -71,7 +79,7 @@
     <p class="cform__msg" id="cformMsg" role="status" aria-live="polite"></p>
   </form>
 
-  <aside class="page__aside">
+  <div class="page__aside">
     <div class="pcard">
       <h3>Straight to my inbox</h3>
       <p>Skip the form if you&rsquo;d rather write it yourself.</p>
@@ -80,13 +88,13 @@
     <div class="pcard">
       <h3>Prefer WhatsApp?</h3>
       <p>Quickest for a short question or a quote.</p>
-      <a class="btn btn--ghost" href="contact.html" data-magnetic><span>message me</span> <em>&rarr;</em></a>
+      <a class="btn btn--ghost" href="contact.html" data-whatsapp data-magnetic><span>message me</span> <em>&rarr;</em></a>
     </div>
     <div class="pcard">
       <h3>Elsewhere</h3>
       <div class="foot__social foot__social--aside" id="footSocial"></div>
     </div>
-  </aside>
+  </div>
 </section>
 </main>
 
@@ -98,8 +106,8 @@
   </div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js" integrity="sha512-NcZdtrT77bJr4STcmsGAESr06BYGE8woZdSdEgqnpyqac7sugNO+Tr4bGwGF3MsnEkGKhU2KL2xh6Ec+BqsaHA==" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js" integrity="sha512-P2IDYZfqSwjcSjX0BKeNhwRUH8zRPGlgcWl5n6gBLzdi4Y5/0O4zaXrtO4K9TZK6Hn1BenYpKowuCavNandERg==" crossorigin="anonymous"></script>
 <script src="icons.js"></script>
 <script src="main.js"></script>
 </body>

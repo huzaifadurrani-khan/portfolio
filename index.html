@@ -5,12 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Huzaifa Khan — your product partner. evolved.</title>
 <meta name="description" content="Web design &amp; software development. A five-phase method that transforms how your business runs on technology.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Huzaifa Khan">
+<meta property="og:title" content="Huzaifa Khan — your product partner. evolved.">
+<meta property="og:description" content="Web design &amp; software development. A five-phase method that transforms how your business runs on technology.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<noscript><style>.intro{display:none}[data-reveal]{opacity:1;transform:none;filter:none}</style></noscript>
 </head>
 <body>
+<a class="skip" href="#top">Skip to content</a>
 
 <!-- ══════════ SVG FILTER DEFS ══════════
      Ragged "torn ink" edge: fractal noise violently displaces the edge of a
@@ -56,31 +64,31 @@
 
     <nav class="nav__links">
       <div class="nav__item" data-menu="services">
-        <button class="nav__link">services <em>▾</em></button>
+        <button class="nav__link" type="button" aria-expanded="false" aria-controls="mega-services">services <em aria-hidden="true">▾</em></button>
       </div>
       <a class="nav__link" href="#method">method</a>
       <div class="nav__item" data-menu="work">
-        <button class="nav__link">case studies <em>▾</em></button>
+        <button class="nav__link" type="button" aria-expanded="false" aria-controls="mega-work">case studies <em aria-hidden="true">▾</em></button>
       </div>
       <div class="nav__item" data-menu="more">
-        <button class="nav__link">more <em>▾</em></button>
+        <button class="nav__link" type="button" aria-expanded="false" aria-controls="mega-more">more <em aria-hidden="true">▾</em></button>
       </div>
       <a class="nav__link" href="#contact">contact</a>
     </nav>
 
     <div class="nav__right">
-      <button class="nav__icon" id="searchBtn" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <button class="nav__icon" id="searchBtn" type="button" aria-label="Search">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       </button>
-      <a class="nav__cta" href="#contact" data-magnetic>
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2zm5.6 14.2c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1a13 13 0 01-6.5-5.7c-.5-.8-.8-1.7-.8-2.5 0-.9.5-1.4.7-1.6.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.5l-.4.5c-.1.2-.3.3-.1.6a9.6 9.6 0 003.9 3.3c.3.1.4.1.6-.1l.8-.9c.2-.2.3-.2.6-.1l1.8.9c.2.1.4.2.4.3s0 .9-.2 1.1z"/></svg>
+      <a class="nav__cta" href="#contact" aria-label="message me" data-magnetic>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2zm5.6 14.2c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1a13 13 0 01-6.5-5.7c-.5-.8-.8-1.7-.8-2.5 0-.9.5-1.4.7-1.6.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.5l-.4.5c-.1.2-.3.3-.1.6a9.6 9.6 0 003.9 3.3c.3.1.4.1.6-.1l.8-.9c.2-.2.3-.2.6-.1l1.8.9c.2.1.4.2.4.3s0 .9-.2 1.1z"/></svg>
         <span>message me</span>
       </a>
     </div>
   </div>
 
   <!-- MEGA MENUS -->
-  <div class="mega" data-panel="services">
+  <div class="mega" id="mega-services" data-panel="services">
     <div class="mega__inner">
       <div class="mega__head"><span>services</span><a href="#">all services →</a></div>
       <div class="mega__cols">
@@ -112,7 +120,7 @@
     </div>
   </div>
 
-  <div class="mega mega--sm" data-panel="work">
+  <div class="mega mega--sm" id="mega-work" data-panel="work">
     <div class="mega__inner">
       <div class="mega__head"><span>case studies</span><a href="contact.html">start a project →</a></div>
       <div class="mega__cols mega__cols--3">
@@ -135,13 +143,13 @@
     </div>
   </div>
 
-  <div class="mega mega--sm" data-panel="more">
+  <div class="mega mega--sm" id="mega-more" data-panel="more">
     <div class="mega__inner">
       <div class="mega__head"><span>more</span><a href="#contact">get in touch →</a></div>
       <div class="mega__cols mega__cols--3">
         <div class="mega__col">
           <h4>studio</h4>
-          <a class="mlink" href="#">About</a><a class="mlink" href="#">Method</a><a class="mlink" href="#">Process</a><a class="mlink" href="#">Pricing</a>
+          <a class="mlink" href="#">About</a><a class="mlink" href="#method">Method</a><a class="mlink" href="#">Process</a><a class="mlink" href="#">Pricing</a>
         </div>
         <div class="mega__col">
           <h4>resources</h4>
@@ -149,7 +157,7 @@
         </div>
         <div class="mega__col">
           <h4>connect</h4>
-          <a class="mlink" href="#">LinkedIn</a><a class="mlink" href="#">GitHub</a><a class="mlink" href="#">Behance</a><a class="mlink" href="#">Instagram</a>
+          <a class="mlink" href="#" data-social="linkedin">LinkedIn</a><a class="mlink" href="#" data-social="github">GitHub</a><a class="mlink" href="#">Behance</a><a class="mlink" href="#">Instagram</a>
         </div>
       </div>
     </div>
@@ -157,21 +165,21 @@
 </header>
 
 <!-- ══════════ SEARCH OVERLAY ══════════ -->
-<div class="search" id="search">
+<div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search">
   <div class="search__box">
-    <div class="search__field"><span>/</span><input type="text" placeholder="search the studio…" id="searchInput" autocomplete="off"></div>
+    <div class="search__field"><span>/</span><input type="text" placeholder="search the studio…" aria-label="Search the studio" id="searchInput" autocomplete="off"></div>
     <div class="search__hint">esc to close</div>
     <div class="search__results" id="searchResults"></div>
   </div>
 </div>
 
 <!-- ══════════ SCROLL RAIL ══════════ -->
-<aside class="rail" id="rail">
+<aside class="rail" id="rail" aria-hidden="true">
   <div class="rail__track"><i id="railFill"></i></div>
   <span class="rail__pct" id="railPct">000%</span>
 </aside>
 
-<main id="top">
+<main id="top" tabindex="-1">
 
 <!-- ══════════ DARK CHAPTER ══════════ -->
 <div class="chapter chapter--dark">
@@ -179,7 +187,7 @@
 <!-- ══════════ HERO ══════════ -->
 <section class="hero" id="hero">
   <div class="hero__sticky">
-    <canvas class="hero__globe" id="globe"></canvas>
+    <canvas class="hero__globe" id="globe" aria-hidden="true"></canvas>
     <div class="hero__vignette"></div>
     <div class="hero__status"><i></i>ONLINE · LAHORE</div>
     <div class="hero__content">
@@ -204,15 +212,15 @@
 <!-- ══════════ STATS ══════════ -->
 <section class="stats">
   <div class="stats__pill" data-reveal>
-    <span><b data-count="4">0</b>+ YEARS</span><i>·</i>
-    <span><b data-count="120">0</b>+ PROJECTS</span><i>·</i>
-    <span><b data-count="14">0</b> COUNTRIES</span><i>·</i>
-    <span class="stars">★ <b data-count="5" data-dec="1">0</b> <u>Google</u></span>
+    <span><b data-count="4">4</b>+ YEARS</span><i>·</i>
+    <span><b data-count="120">120</b>+ PROJECTS</span><i>·</i>
+    <span><b data-count="14">14</b> COUNTRIES</span><i>·</i>
+    <span class="stars">★ <b data-count="5" data-dec="1">5.0</b> <u>Google</u></span>
   </div>
 </section>
 
 <!-- ══════════ REVIEWS ══════════ -->
-<section class="reviews">
+<section class="reviews" id="reviews">
   <div class="reviews__track" id="reviewTrack"></div>
 </section>
 
@@ -235,7 +243,7 @@
     <div class="method__viewport">
       <div class="method__rail" id="methodRail">
         <article class="phase" data-i="01">
-          <span class="phase__ghost">01</span>
+          <span class="phase__ghost" aria-hidden="true">01</span>
           <h3 class="phase__t">Discover<span>.</span></h3>
           <p class="phase__lead">80% of tech projects fail because no one asked the right question.</p>
           <ul class="phase__list">
@@ -245,7 +253,7 @@
           </ul>
         </article>
         <article class="phase" data-i="02">
-          <span class="phase__ghost">02</span>
+          <span class="phase__ghost" aria-hidden="true">02</span>
           <h3 class="phase__t">Diagnose<span>.</span></h3>
           <p class="phase__lead">If it can't be measured, it doesn't exist.</p>
           <ul class="phase__list">
@@ -255,7 +263,7 @@
           </ul>
         </article>
         <article class="phase" data-i="03">
-          <span class="phase__ghost">03</span>
+          <span class="phase__ghost" aria-hidden="true">03</span>
           <h3 class="phase__t">Design<span>.</span></h3>
           <p class="phase__lead">I don't prescribe software. I prescribe outcomes.</p>
           <ul class="phase__list">
@@ -265,7 +273,7 @@
           </ul>
         </article>
         <article class="phase" data-i="04">
-          <span class="phase__ghost">04</span>
+          <span class="phase__ghost" aria-hidden="true">04</span>
           <h3 class="phase__t">Deliver<span>.</span></h3>
           <p class="phase__lead">Code without adoption is debt with ego.</p>
           <ul class="phase__list">
@@ -275,7 +283,7 @@
           </ul>
         </article>
         <article class="phase" data-i="05">
-          <span class="phase__ghost">05</span>
+          <span class="phase__ghost" aria-hidden="true">05</span>
           <h3 class="phase__t">Evolve<span class="pink">.</span></h3>
           <p class="phase__lead">What doesn't evolve is already dying.</p>
           <ul class="phase__list">
@@ -287,7 +295,7 @@
       </div>
     </div>
 
-    <div class="tracker" id="tracker">
+    <div class="tracker" id="tracker" aria-hidden="true">
       <div class="tracker__row">
         <span class="tracker__node"><b>D</b><s></s></span>
         <span class="tracker__node"><b>D</b><s></s></span>
@@ -374,19 +382,19 @@
 
   <div class="foot__cols">
     <div class="foot__col">
-      <h5>popular services</h5>
+      <h3>popular services</h3>
       <a href="#">Web Development</a><a href="#">AI Agent Development</a><a href="#">SEO</a><a href="#">GEO / AEO</a><a href="#">Paid Media</a><a class="strong" href="#">All services →</a>
     </div>
     <div class="foot__col">
-      <h5>studio</h5>
+      <h3>studio</h3>
       <a href="#">About</a><a href="#method">Method</a><a href="contact.html">Contact</a><a href="#">Blog</a><a href="#contact">Contact</a>
     </div>
     <div class="foot__col">
-      <h5>quick links</h5>
-      <a href="#">Reviews</a><a href="#">Free SEO check</a><a href="#">AI visibility check</a><a href="#">Sitemap</a><a href="#">llms.txt</a>
+      <h3>quick links</h3>
+      <a href="#reviews">Reviews</a><a href="#">Free SEO check</a><a href="#">AI visibility check</a><a href="#">Sitemap</a><a href="#">llms.txt</a>
     </div>
     <div class="foot__col foot__col--meta">
-      <h5>built with</h5>
+      <h3>built with</h3>
       <div class="chips"><i>Next.js</i><i>GSAP</i><i>Three.js</i><i>Figma</i><i>Postgres</i><i>AWS</i></div>
     </div>
   </div>
@@ -402,9 +410,9 @@
   </div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js" integrity="sha512-NcZdtrT77bJr4STcmsGAESr06BYGE8woZdSdEgqnpyqac7sugNO+Tr4bGwGF3MsnEkGKhU2KL2xh6Ec+BqsaHA==" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js" integrity="sha512-P2IDYZfqSwjcSjX0BKeNhwRUH8zRPGlgcWl5n6gBLzdi4Y5/0O4zaXrtO4K9TZK6Hn1BenYpKowuCavNandERg==" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" crossorigin="anonymous"></script>
 <script src="icons.js"></script>
 <script src="main.js"></script>
 </body>
