@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — hover particles
+
+- Clicking no longer sends rings across the page
+- The background dots part around the pointer, turn pink and drift back (now shared by every version)
+
 ## Unreleased — more pages
 
 - 34 new pages: 12 services, 6 case studies, method, about, pricing, blog with 4 notes, two self-checks, privacy, terms, sitemap and 404

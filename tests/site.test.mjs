@@ -62,3 +62,7 @@ test('sitemap.xml lists every page except 404', () => {
   const urls = all(read('sitemap.xml'), /<loc>[^<]*\/portfolio\/([^<]*)<\/loc>/g).map(u => u || 'index.html');
   assert.deepEqual(urls.sort(), PAGES.filter(p => p !== '404.html').sort());
 });
+
+test('clicking the page draws nothing: the ring effect is gone', () => {
+  for (const f of ['main.js', 'styles.css', ...PAGES]) assert.doesNotMatch(read(f), /ripple/i, f);
+});
