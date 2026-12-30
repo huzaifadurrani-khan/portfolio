@@ -62,7 +62,7 @@ const cloudOf = (name, n) => { const out = new Float32Array(n * 3); for (let i =
    ============================================================ */
 const VERT = `
 attribute vec3 from, to; attribute float rnd;
-uniform float mixv, time, force, aspect, dpr, open, tilt; uniform vec2 pointer;
+uniform float mixv, time, force, aspect, dpr, open, tilt; uniform vec2 pointer, swipe;
 varying float push, pick;
 void main(){
   float m = smoothstep(0.0, 1.0, clamp(mixv * 1.5 - rnd * 0.5, 0.0, 1.0));     // points leave one after another
@@ -77,9 +77,10 @@ void main(){
   vec2 at = p.xy * 2.45 / depth / vec2(max(aspect, 1.0), 1.0) * vec2(1.0, min(aspect, 1.0));
   vec2 away = (at - pointer) * vec2(aspect, 1.0);
   float d = length(away) + 0.0001;
-  push = pow(1.0 - smoothstep(0.0, 0.31, d), 1.5) * force;
-  vec2 dir = away / d; dir += vec2(-dir.y, dir.x) * (rnd - 0.5) * 1.2;
-  at += dir / vec2(aspect, 1.0) * push * (0.11 + rnd * 0.16);
+  push = pow(1.0 - smoothstep(0.0, 0.31, d), 1.5) * force;                       // light
+  float hit = pow(1.0 - smoothstep(0.0, 0.42, d), 1.2);                          // only a moving pointer throws
+  float power = length(swipe);
+  at += (swipe + vec2(-swipe.y, swipe.x) * (fract(rnd * 57.3) - 0.5) * 1.8 + away / d * power * 0.4) / vec2(aspect, 1.0) * hit * (0.08 + rnd * rnd * 0.4);
   pick = step(0.93, rnd);
   gl_Position = vec4(at, 0.0, 1.0);
   gl_PointSize = dpr * (1.0 + rnd * 0.9) * 3.6 / depth * (1.0 + push);
@@ -108,13 +109,13 @@ function cloud(cv) {
   const attr = (name, b, n) => { const l = gl.getAttribLocation(prog, name); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 0, 0); };
   attr('rnd', buffer(Float32Array.from({ length: N }, Math.random)), 1);
   const u = {};
-  ['mixv', 'time', 'force', 'aspect', 'dpr', 'open', 'tilt', 'pointer', 'color', 'alpha'].forEach(n => { u[n] = gl.getUniformLocation(prog, n); });
+  ['mixv', 'time', 'force', 'aspect', 'dpr', 'open', 'tilt', 'pointer', 'swipe', 'color', 'alpha'].forEach(n => { u[n] = gl.getUniformLocation(prog, n); });
   const dark = cv.closest('.chapter--light');
   gl.uniform3f(u.color, ...(dark ? [.05, .05, .055] : [.93, .93, .95]));
   const alpha = +(cv.dataset.alpha || (dark ? .62 : .75));
 
   const api = { progress: 0 };
-  let shown = false, at = 0, force = 0, open = 0, px = 0, py = 0, tilt = .3, pair = -1;
+  let shown = false, at = 0, force = 0, open = 0, px = 0, py = 0, sx = 0, sy = 0, tilt = .3, pair = -1;
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
     if (!w || !h) return;
@@ -137,6 +138,10 @@ function cloud(cv) {
     const tx = (pointer.x - r.left) / r.width * 2 - 1, ty = 1 - (pointer.y - r.top) / r.height * 2;
     const near = pointer.inside && Math.abs(tx) < 1.3 && Math.abs(ty) < 1.3;
     if (near && force < .02) { px = tx; py = ty; }
+    // how far the pointer runs ahead of the light is how hard it swipes; the throw fades slowly
+    const ax = near ? (tx - px) * r.width / r.height * 1.6 : 0, ay = near ? (ty - py) * 1.6 : 0, a = Math.hypot(ax, ay);
+    const hard = a > .12, cap = Math.min(1, 1 / (a || 1));
+    sx = lerp(sx, hard ? ax * cap : 0, hard ? .3 : .035); sy = lerp(sy, hard ? ay * cap : 0, hard ? .3 : .035);
     if (near) { px = lerp(px, tx, .16); py = lerp(py, ty, .16); }
     force = lerp(force, near ? 1 : 0, near ? .09 : .045);
     open = lerp(open, 1, .035);
@@ -150,6 +155,7 @@ function cloud(cv) {
     gl.uniform1f(u.open, open);
     gl.uniform1f(u.tilt, tilt);
     gl.uniform2f(u.pointer, px, py);
+    gl.uniform2f(u.swipe, sx, sy);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.POINTS, 0, N);
   })(performance.now());
