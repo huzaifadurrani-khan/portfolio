@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — service pages
+
+- Removed the empty colour card at the top of each service page
+
 ## Unreleased — services
 
 - Removed five services: AI Agent Development, Digital Transformation, ERP Implementation, GEO / AEO and Paid Media
