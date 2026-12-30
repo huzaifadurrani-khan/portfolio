@@ -105,8 +105,8 @@ const steps = () => `<ol class="steps">${phases.map((p, i) => `<li><span aria-hi
 const pager = (all, i, dir) => { const n = all[(i + 1) % all.length]; return `<a class="next" href="${dir}/${n.id}.html" data-reveal><span>next</span><b>${esc(n.name)}</b><em aria-hidden="true">→</em></a>`; };
 
 /* ---------- services ---------- */
-page('services.html', { title: 'Services', desc: 'Web development, custom software, mobile apps, AI agents, cloud, data, ERP, CRM, SEO, GEO and paid media.',
-  body: head('services', 'What I build', 'Twelve services, one method. Pick the one that sounds like your problem. If you are not sure which it is, that is what the first conversation is for.', crumbs(['home', 'index.html'], ['services']))
+page('services.html', { title: 'Services', desc: 'Web development, custom software, mobile apps, cloud migration, data and analytics, CRM and SEO.',
+  body: head('services', 'What I build', 'Seven services, one method. Pick the one that sounds like your problem. If you are not sure which it is, that is what the first conversation is for.', crumbs(['home', 'index.html'], ['services']))
     + groups.map((g, i) => block(esc(g), tiles(services.filter(s => s.group === i).map(s => sTile(s.id))), 'block--wide')).join('') + cta() });
 
 services.forEach((s, i) => page(`services/${s.id}.html`, { title: s.name, desc: `${s.line} ${s.lead.split('. ')[0].replace(/\.$/, '')}.`,
@@ -187,7 +187,7 @@ page('terms.html', { title: 'Terms', desc: 'Terms for using this website.',
     + `<article class="prose"><h2>Using the site</h2><p>You are welcome to read it, link to it and quote short parts with a link back.</p><h2>The advice here</h2><p>The notes and self-checks are general guidance. They do not know your situation, so check before you rely on them for something important.</p><h2>Names and logos</h2><p>Product names and logos belong to their owners. They are shown only to say which tools are used.</p><h2>Links to other sites</h2><p>I am not responsible for what other websites publish.</p></article>` });
 page('404.html', { title: 'Page not found', desc: 'This page does not exist.',
   body: head('404', 'Nothing here', 'The page moved, or never existed. These do.', crumbs(['home', 'index.html'], ['not found']))
-    + tiles([tile('services.html', 1, 'services', 'What I build', 'Twelve services, one method.'), tile('work.html', 13, 'case studies', 'Selected work', 'Commerce, platforms and AI.'), tile('contact.html', 10, 'contact', 'Say hello', 'A sentence is enough.')], 'tiles--pad') });
+    + tiles([tile('services.html', 1, 'services', 'What I build', 'Seven services, one method.'), tile('work.html', 13, 'case studies', 'Selected work', 'Commerce, platforms and AI.'), tile('contact.html', 10, 'contact', 'Say hello', 'A sentence is enough.')], 'tiles--pad') });
 
 const group = (t, l) => block(t, `<ul class="map">${l.map(([n, h]) => `<li><a href="${h}">${esc(n)}</a></li>`).join('')}</ul>`);
 page('sitemap.html', { title: 'Sitemap', desc: 'Every page on this website.',

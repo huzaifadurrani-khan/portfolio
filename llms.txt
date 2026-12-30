@@ -6,15 +6,10 @@
 - [Web Development](https://huzaifadurrani-khan.github.io/portfolio/services/web-development.html): Sites built to be read by people and machines.
 - [Custom Software](https://huzaifadurrani-khan.github.io/portfolio/services/custom-software.html): Bespoke systems for awkward workflows.
 - [Mobile Apps](https://huzaifadurrani-khan.github.io/portfolio/services/mobile-apps.html): Cross-platform, one codebase.
-- [AI Agent Development](https://huzaifadurrani-khan.github.io/portfolio/services/ai-agent-development.html): Production-grade agents, not demos.
 - [Cloud Migration](https://huzaifadurrani-khan.github.io/portfolio/services/cloud-migration.html): Move to AWS, Azure, Vercel.
 - [Data & Analytics](https://huzaifadurrani-khan.github.io/portfolio/services/data-analytics.html): Turn scattered logs into decisions.
-- [Digital Transformation](https://huzaifadurrani-khan.github.io/portfolio/services/digital-transformation.html): Rewire how your business runs.
-- [ERP Implementation](https://huzaifadurrani-khan.github.io/portfolio/services/erp-implementation.html): ERP that ships this quarter.
 - [CRM Implementation](https://huzaifadurrani-khan.github.io/portfolio/services/crm-implementation.html): Salesforce, HubSpot & friends.
 - [SEO](https://huzaifadurrani-khan.github.io/portfolio/services/seo.html): Ranked on Google.
-- [GEO / AEO](https://huzaifadurrani-khan.github.io/portfolio/services/geo-aeo.html): Get cited by ChatGPT.
-- [Paid Media](https://huzaifadurrani-khan.github.io/portfolio/services/paid-media.html): ROI-focused spend.
 
 ## Case studies
 - [Meridian Retail](https://huzaifadurrani-khan.github.io/portfolio/work/meridian-retail.html): +218% organic revenue in 9 months.
