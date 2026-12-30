@@ -112,7 +112,6 @@ page('services.html', { title: 'Services', desc: 'Web development, custom softwa
 services.forEach((s, i) => page(`services/${s.id}.html`, { title: s.name, desc: `${s.line} ${s.lead.split('. ')[0].replace(/\.$/, '')}.`,
   data: { '@context': 'https://schema.org', '@type': 'Service', name: s.name, description: s.line, provider: { '@type': 'Person', name: 'Huzaifa Khan', url: SITE } },
   body: head(groups[s.group].toLowerCase().replace(/&/g, '&amp;'), s.name, s.line, crumbs(['home', 'index.html'], ['services', 'services.html'], [s.name]))
-    + `<div class="cover" aria-hidden="true"><span data-art="${s.art}"></span></div>`
     + block('The idea', `<p class="lead">${esc(s.lead)}</p>`)
     + block('What you get', list(s.gets))
     + block('A good fit when', list(s.fit))
@@ -128,7 +127,7 @@ page('work.html', { title: 'Case studies', desc: 'Selected work in commerce, pla
 
 work.forEach((w, i) => page(`work/${w.id}.html`, { title: w.name, desc: `Case study: ${w.line}`,
   body: head(w.sector.toLowerCase(), w.name, w.line, crumbs(['home', 'index.html'], ['case studies', 'work.html'], [w.name]))
-    + `<div class="cover cover--tall"><span data-art="${w.art}" aria-hidden="true"></span><p><b>${esc(w.figure)}</b><span>${esc(w.label)}</span></p></div>`
+    + `<div class="cover"><span data-art="${w.art}" aria-hidden="true"></span><p><b>${esc(w.figure)}</b><span>${esc(w.label)}</span></p></div>`
     + block('What the number means', `<p class="lead">${esc(w.look)}</p>`)
     + (w.quote ? block('In the client\'s words', `<figure class="quote"><blockquote>“${esc(w.quote)}”</blockquote><figcaption><b>${esc(w.by)}</b> · ${esc(w.role)}</figcaption></figure>`) : '')
     + block('Services involved', tiles(w.services.map(sTile), 'tiles--2'))
