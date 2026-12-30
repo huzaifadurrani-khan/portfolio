@@ -940,14 +940,21 @@ $$('.ink, .inkband').forEach(win => {
   const sheet = $('.ink__sheet', win);
   if (!sheet) return;
   if (REDUCED) { sheet.style.transform = 'scaleY(1)'; return; }
+  const band = win.classList.contains('inkband');              // the way back to dark
   ScrollTrigger.create({
     trigger: win,
-    start: 'bottom bottom',
-    end: () => '+=' + (window.innerHeight * 1.25),
+    start: band ? 'top bottom' : 'bottom bottom',
+    end: () => band ? 'top top' : '+=' + (window.innerHeight * 1.25),
     scrub: true,
     invalidateOnRefresh: true,
     onUpdate: s => {
-      sheet.style.transform = `scaleY(${s.progress.toFixed(4)})`;
+      let grown = s.progress;
+      if (band) {
+        // rises from the band's bottom edge and stops short of its top, so the tear is never cut off straight
+        const edge = lerp(win.offsetHeight, 125, s.progress);
+        grown = 1 - (edge + 300) / (win.offsetHeight + 600);         // the sheet overshoots the band by 300px each way
+      }
+      sheet.style.transform = `scaleY(${grown.toFixed(4)})`;
     }
   });
 });

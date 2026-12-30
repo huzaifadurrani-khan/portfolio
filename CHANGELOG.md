@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — grains
+
+- Method shapes crumble into loose grains, and the same grains build the next shape
+- The torn edge back to dark is the same black as the section below it, and starts at about 70% of the page instead of 74%
+
 ## Unreleased — service pages
 
 - Removed the empty colour card at the top of each service page

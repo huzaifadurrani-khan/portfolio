@@ -65,9 +65,13 @@ attribute vec3 from, to; attribute float rnd;
 uniform float mixv, time, force, aspect, dpr, open, tilt; uniform vec2 pointer, swipe;
 varying float push, pick;
 void main(){
-  float m = smoothstep(0.0, 1.0, clamp(mixv * 1.5 - rnd * 0.5, 0.0, 1.0));     // points leave one after another
-  vec3 p = mix(from, to, m);
-  p += normalize(p + 0.001) * sin(m * 3.1416) * (0.15 + rnd * 0.5);            // burst outwards halfway
+  // the old shape crumbles into loose grains, then the same grains build the next one
+  float late = fract(rnd * 91.7) * 0.22;                                       // not all at once
+  float crumble = smoothstep(late, late + 0.3, mixv), gather = smoothstep(0.48 + late, 0.78 + late, mixv);
+  vec3 h = fract(sin(vec3(rnd, rnd + 0.37, rnd + 0.71) * vec3(127.1, 311.7, 269.5)) * 43758.55) * 2.0 - 1.0;
+  vec3 grain = h * (0.55 + 0.45 * abs(h.yzx)) * vec3(1.25, 1.0, 1.0);
+  grain += sin(time * (0.5 + rnd) + h.zxy * 6.28) * 0.05;                      // they float while loose
+  vec3 p = mix(mix(from, grain, crumble), to, gather);
   p *= 1.0 + (1.0 - open) * (0.6 + rnd * 1.8);
   float a = time * 0.16, c = cos(a), s = sin(a);
   p = vec3(p.x * c + p.z * s, p.y, p.z * c - p.x * s);
@@ -147,9 +151,9 @@ function cloud(cv) {
     open = lerp(open, 1, .035);
     tilt = lerp(tilt, .34 - (near ? ty * .3 : 0), .05);
     // hold each shape for a while instead of always being between two
-    gl.uniform1f(u.mixv, shapes.length > 1 ? Math.min(1, Math.max(0, (t - .22) / .56)) : 0);
+    gl.uniform1f(u.mixv, shapes.length > 1 ? Math.min(1, Math.max(0, (t - .14) / .72)) : 0);
     // step back while the next panel's text slides across
-    gl.uniform1f(u.alpha, alpha * (1 - (shapes.length > 1 ? .6 * Math.sin(Math.min(1, Math.max(0, t)) * Math.PI) : 0)));
+    gl.uniform1f(u.alpha, alpha * (1 - (shapes.length > 1 ? .35 * Math.sin(Math.min(1, Math.max(0, t)) * Math.PI) : 0)));
     gl.uniform1f(u.time, now / 1000);
     gl.uniform1f(u.force, force);
     gl.uniform1f(u.open, open);
