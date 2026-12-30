@@ -553,10 +553,10 @@ function buildGlobe() {
         .replace('#include <project_vertex>', `#include <project_vertex>
           vec2 away = (gl_Position.xy / gl_Position.w - uPointer) * vec2(uAspect, 1.0);
           float far = length(away) + 0.0001;
-          vPush = pow(1.0 - smoothstep(0.0, 0.34, far), 1.5) * uForce;
+          vPush = pow(1.0 - smoothstep(0.0, 0.19, far), 1.5) * uForce;
           vec2 dir = away / far;
           dir += vec2(-dir.y, dir.x) * (rnd - 0.5) * 1.1;   // a little swirl, so it reads as dust
-          gl_Position.xy += dir / vec2(uAspect, 1.0) * vPush * (0.16 + rnd * 0.2) * gl_Position.w;`);
+          gl_Position.xy += dir / vec2(uAspect, 1.0) * vPush * (0.085 + rnd * 0.11) * gl_Position.w;`);
       shader.fragmentShader = `varying float vPush;\n${shader.fragmentShader}`
         .replace('#include <color_fragment>', `#include <color_fragment>
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.18, 0.53), clamp(vPush * 1.3, 0.0, 1.0));`);
@@ -998,7 +998,7 @@ if (!REDUCED) $$('.foot__col').forEach((el, i) => {
   window.addEventListener('pointercancel', () => { pointer.inside = false; });
   document.documentElement.addEventListener('pointerleave', () => { pointer.inside = false; });
 
-  const GRID = 26, REACH = 190, PUSH = 74;
+  const GRID = 26, REACH = 105, PUSH = 38;
   let W, H, x = 0, y = 0, force = 0, last = '';
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
