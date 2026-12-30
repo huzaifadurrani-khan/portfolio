@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — services
+
+- Removed five services: AI Agent Development, Digital Transformation, ERP Implementation, GEO / AEO and Paid Media
+
 ## Unreleased — hover particles
 
 - Clicking no longer sends rings across the page
@@ -7,7 +11,7 @@
 
 ## Unreleased — more pages
 
-- 34 new pages: 12 services, 6 case studies, method, about, pricing, blog with 4 notes, two self-checks, privacy, terms, sitemap and 404
+- 29 new pages: 7 services, 6 case studies, method, about, pricing, blog with 4 notes, two self-checks, privacy, terms, sitemap and 404
 - Every menu, footer and search link now opens a page; the Behance and Instagram links are gone because there are no profiles to point to
 - Menu button on screens below 1100 px
 - Link preview picture, canonical addresses, `sitemap.xml`, `llms.txt`

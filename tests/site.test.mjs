@@ -54,7 +54,7 @@ test('search: every result opens a page that exists', () => {
   const js = read('main.js');
   const index = js.slice(js.indexOf('const INDEX = ['), js.indexOf('];', js.indexOf('const INDEX = [')));
   const targets = all(index, /'([^']+\.html)'/g);
-  assert.ok(targets.length > 20);
+  assert.ok(targets.length > 15);
   for (const t of targets) assert.ok(existsSync(new URL(t, root)), t);
 });
 
