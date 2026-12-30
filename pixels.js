@@ -77,9 +77,9 @@ void main(){
   vec2 at = p.xy * 2.45 / depth / vec2(max(aspect, 1.0), 1.0) * vec2(1.0, min(aspect, 1.0));
   vec2 away = (at - pointer) * vec2(aspect, 1.0);
   float d = length(away) + 0.0001;
-  push = pow(1.0 - smoothstep(0.0, 0.55, d), 1.5) * force;
+  push = pow(1.0 - smoothstep(0.0, 0.31, d), 1.5) * force;
   vec2 dir = away / d; dir += vec2(-dir.y, dir.x) * (rnd - 0.5) * 1.2;
-  at += dir / vec2(aspect, 1.0) * push * (0.2 + rnd * 0.3);
+  at += dir / vec2(aspect, 1.0) * push * (0.11 + rnd * 0.16);
   pick = step(0.93, rnd);
   gl_Position = vec4(at, 0.0, 1.0);
   gl_PointSize = dpr * (1.0 + rnd * 0.9) * 3.6 / depth * (1.0 + push);
