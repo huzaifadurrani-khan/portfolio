@@ -251,8 +251,7 @@ $$('[data-social]').forEach(a => { a.href = SOCIAL_LINKS[a.dataset.social]; a.ta
 
 // -- search index  (third value: where it goes, for the entries that have a page)
 const INDEX = [
-  ['Web Development', 'service'], ['AI Agent Development', 'service'], ['SEO', 'service'],
-  ['GEO / AEO', 'service'], ['Cloud Migration', 'service'], ['Data & Analytics', 'service'],
+  ['Web Development', 'service'], ['SEO', 'service'], ['Cloud Migration', 'service'], ['Data & Analytics', 'service'],
   ['Meridian Retail', 'case study'], ['Sable Health', 'case study'], ['Atlas Logistics', 'case study'],
   ['Verso Legal', 'case study'], ['The 5D method', 'page', '#method'], ['Contact', 'page', 'contact.html']
 ];

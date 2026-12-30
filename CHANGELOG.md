@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — services
+
+- Removed five services: AI Agent Development, Digital Transformation, ERP Implementation, GEO / AEO and Paid Media
+
 ## Unreleased — hover particles
 
 - Clicking no longer sends rings across the page
