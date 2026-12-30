@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — hover particles
+
+- Clicking no longer sends rings across the page
+- The background dots part around the pointer, turn pink and drift back
+- The globe's dots do the same, fly in on load, and the globe can be dragged on desktop (an invisible box was covering it)
+- The accent word in headings keeps its colour when motion is reduced
+
 ## 1.1.0 — 2026-12-29
 
 No change to the design, layout or content.

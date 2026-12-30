@@ -46,3 +46,7 @@ test('contact form: every field the visitor fills in is read by the script', () 
   const js = read('main.js');
   for (const name of all(read('contact.html'), /<(?:input|textarea) name="([^"]+)"/g)) assert.ok(js.includes(`data.get('${name}')`), name);
 });
+
+test('clicking the page draws nothing: the ring effect is gone', () => {
+  for (const f of ['main.js', 'styles.css', ...PAGES]) assert.doesNotMatch(read(f), /ripple/i, f);
+});
