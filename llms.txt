@@ -1,0 +1,26 @@
+# Huzaifa Khan
+
+> Web design and software development from Lahore. A five-phase method: discover, diagnose, design, deliver, evolve.
+
+## Services
+- [Web Development](https://huzaifadurrani-khan.github.io/portfolio/services/web-development.html): Sites built to be read by people and machines.
+- [Custom Software](https://huzaifadurrani-khan.github.io/portfolio/services/custom-software.html): Bespoke systems for awkward workflows.
+- [Mobile Apps](https://huzaifadurrani-khan.github.io/portfolio/services/mobile-apps.html): Cross-platform, one codebase.
+- [Cloud Migration](https://huzaifadurrani-khan.github.io/portfolio/services/cloud-migration.html): Move to AWS, Azure, Vercel.
+- [Data & Analytics](https://huzaifadurrani-khan.github.io/portfolio/services/data-analytics.html): Turn scattered logs into decisions.
+- [CRM Implementation](https://huzaifadurrani-khan.github.io/portfolio/services/crm-implementation.html): Salesforce, HubSpot & friends.
+- [SEO](https://huzaifadurrani-khan.github.io/portfolio/services/seo.html): Ranked on Google.
+
+## Case studies
+- [Meridian Retail](https://huzaifadurrani-khan.github.io/portfolio/work/meridian-retail.html): +218% organic revenue in 9 months.
+- [Northbound](https://huzaifadurrani-khan.github.io/portfolio/work/northbound.html): Headless replatform, 0.9s LCP.
+- [Atlas Logistics](https://huzaifadurrani-khan.github.io/portfolio/work/atlas-logistics.html): Fleet telemetry, 40k events/min.
+- [Fieldnote](https://huzaifadurrani-khan.github.io/portfolio/work/fieldnote.html): Offline-first field ops app.
+- [Sable Health](https://huzaifadurrani-khan.github.io/portfolio/work/sable-health.html): Triage agent, 71% deflection.
+- [Verso](https://huzaifadurrani-khan.github.io/portfolio/work/verso.html): RAG over 2M legal docs.
+
+## Studio
+- [About](https://huzaifadurrani-khan.github.io/portfolio/about.html)
+- [Method](https://huzaifadurrani-khan.github.io/portfolio/method.html)
+- [Pricing](https://huzaifadurrani-khan.github.io/portfolio/pricing.html)
+- [Contact](https://huzaifadurrani-khan.github.io/portfolio/contact.html)

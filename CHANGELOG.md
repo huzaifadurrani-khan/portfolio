@@ -1,5 +1,42 @@
 # Changelog
 
+## Unreleased — service pages
+
+- Removed the empty colour card at the top of each service page
+
+## Unreleased — services
+
+- Removed five services: AI Agent Development, Digital Transformation, ERP Implementation, GEO / AEO and Paid Media
+
+## Unreleased — hover particles
+
+- Clicking no longer sends rings across the page
+- Particles have weight: a slow pointer lights them up, a fast one throws them, and they drift back (now shared by every version)
+
+## Unreleased — more pages
+
+- 29 new pages: 7 services, 6 case studies, method, about, pricing, blog with 4 notes, two self-checks, privacy, terms, sitemap and 404
+- Every menu, footer and search link now opens a page; the Behance and Instagram links are gone because there are no profiles to point to
+- Menu button on screens below 1100 px
+- Link preview picture, canonical addresses, `sitemap.xml`, `llms.txt`
+## Unreleased — 3D pixels
+
+- Globe: the dots fly in on load, part around the pointer and drift back; dragging to spin works on desktop again (an invisible box was covering it)
+- The background dot grid parts around the pointer
+- Method: a 3D point cloud changes shape with each phase (dust, wave, cube, ring, knot); wide screens only
+- A helix beside "every business deserves to evolve", a wave behind the contact heading
+- All of it is off when motion is reduced, and stops drawing when out of view
+## Unreleased — component motion
+
+- Headline letters move aside for the pointer
+- Cards tilt in 3D, with a light that follows the pointer; forms get the light only
+- Method panels turn in depth as they pass
+- Page-to-page transitions with the navigation bar staying in place (browsers without support simply load the page)
+- Buttons respond to being pressed; the marquees lean with scroll speed and settle
+- The scroll cue moved to the corner, off the intro text
+- Mouse effects are off on touch screens, and everything is off when motion is reduced
+- The accent word in headings keeps its colour when motion is reduced
+
 ## 1.1.0 — 2026-12-29
 
 No change to the design, layout or content.

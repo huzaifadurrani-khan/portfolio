@@ -26,10 +26,11 @@ const CONTACT = {
   github:   'https://github.com/huzaifakhan-durrani',
   linkedin: 'https://www.linkedin.com/in/huzaifa-khan-durrani-%F0%9F%A5%88-9b3656285/'
 };
+const ROOT = document.documentElement.dataset.root || '';   // '../' on pages one folder down
 const MAILTO = `mailto:${CONTACT.email}`;
 const WHATSAPP = CONTACT.whatsapp
   ? `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent("Hi Huzaifa — I found you through your site.")}`
-  : 'contact.html';
+  : ROOT + 'contact.html';
 
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isTouch = window.matchMedia('(hover:none)').matches;
@@ -249,19 +250,31 @@ if ($('#footSocial')) $('#footSocial').innerHTML = (window.ICONS ? window.ICONS.
 
 $$('[data-social]').forEach(a => { a.href = SOCIAL_LINKS[a.dataset.social]; a.target = '_blank'; a.rel = 'noopener noreferrer'; });
 
-// -- search index  (third value: where it goes, for the entries that have a page)
+// -- search index  (name, kind, page)
 const INDEX = [
-  ['Web Development', 'service'], ['AI Agent Development', 'service'], ['SEO', 'service'],
-  ['GEO / AEO', 'service'], ['Cloud Migration', 'service'], ['Data & Analytics', 'service'],
-  ['Meridian Retail', 'case study'], ['Sable Health', 'case study'], ['Atlas Logistics', 'case study'],
-  ['Verso Legal', 'case study'], ['The 5D method', 'page', '#method'], ['Contact', 'page', 'contact.html']
+  ['Web Development', 'service', 'services/web-development.html'],
+  ['Custom Software', 'service', 'services/custom-software.html'],
+  ['Mobile Apps', 'service', 'services/mobile-apps.html'],
+  ['Cloud Migration', 'service', 'services/cloud-migration.html'],
+  ['Data & Analytics', 'service', 'services/data-analytics.html'],
+  ['CRM Implementation', 'service', 'services/crm-implementation.html'],
+  ['SEO', 'service', 'services/seo.html'],
+  ['Meridian Retail', 'case study', 'work/meridian-retail.html'],
+  ['Northbound', 'case study', 'work/northbound.html'],
+  ['Atlas Logistics', 'case study', 'work/atlas-logistics.html'],
+  ['Fieldnote', 'case study', 'work/fieldnote.html'],
+  ['Sable Health', 'case study', 'work/sable-health.html'],
+  ['Verso', 'case study', 'work/verso.html'],
+  ['The 5D method', 'page', 'method.html'], ['About', 'page', 'about.html'], ['Pricing', 'page', 'pricing.html'],
+  ['Blog', 'page', 'notes.html'], ['Free SEO check', 'tool', 'seo-check.html'], ['AI visibility check', 'tool', 'ai-visibility-check.html'],
+  ['Contact', 'page', 'contact.html']
 ];
 const results = $('#searchResults');
 function renderSearch(q = '') {
   if (!results) return;
   const list = INDEX.filter(([t]) => t.toLowerCase().includes(q.toLowerCase())).slice(0, 7);
   results.innerHTML = list.length
-    ? list.map(([t, k, href = '#']) => `<a href="${href}"><span>${t}</span><em>${k}</em></a>`).join('')
+    ? list.map(([t, k, href]) => `<a href="${ROOT}${href}"><span>${t}</span><em>${k}</em></a>`).join('')
     : '<a><span style="color:var(--fg-faint)"></span></a>';
   if (!list.length) $('span', results).textContent = `no matches for "${q}"`;   // typed text: never as HTML
 }
@@ -319,7 +332,8 @@ function runIntro() {
 
 function afterIntro() {
   if (REDUCED) { ScrollTrigger.refresh(); return; }
-  gsap.from('.nav__pill', { y: -70, opacity: 0, duration: 1, delay: .15, ease: 'expo.out' });
+  // coming from another page of this site the bar is already there: leave it be
+  if (!document.referrer.startsWith(location.origin)) gsap.from('.nav__pill', { y: -70, opacity: 0, duration: 1, delay: .15, ease: 'expo.out' });
   if (!$('.hero__title')) { ScrollTrigger.refresh(); return; }   // subpage: nothing else to stage
   // hero title char reveal
   const chars = [];
@@ -536,10 +550,50 @@ function buildGlobe() {
     const lon = Math.atan2(z, x) * 180 / Math.PI;
     (isLand(lon, lat) ? land : sea).push(x * R, y * R, z * R);
   }
+  // Hover: dots light up near the pointer. A fast pointer leaves a trail of hits
+  // (position, start time, strength, direction); each throws the dots around it,
+  // which then drift home. Done in the vertex shader, so 115k dots cost no JavaScript.
+  // uBuild flies the dots in from a loose cloud when the page opens.
+  const HITS = 40;
+  const fx = {
+    uHit: { value: Array.from({ length: HITS }, () => new THREE.Vector4(0, 0, -99, 0)) },
+    uHitDir: { value: Array.from({ length: HITS }, () => new THREE.Vector2()) }, uTime: { value: 0 },
+    uPointer: { value: new THREE.Vector2(9, 9) }, uForce: { value: 0 },
+    uAspect: { value: 1 }, uBuild: { value: 0 }
+  };
+  function scatter(material) {
+    material.onBeforeCompile = shader => {
+      Object.assign(shader.uniforms, fx);
+      shader.vertexShader = `uniform vec2 uPointer; uniform float uForce, uAspect, uBuild, uTime;
+        uniform vec4 uHit[${HITS}]; uniform vec2 uHitDir[${HITS}]; varying float vPush;\n${shader.vertexShader}`
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+          float rnd = fract(sin(dot(position, vec3(12.99, 78.23, 37.72))) * 43758.55);
+          transformed *= 1.0 + (1.0 - uBuild) * (0.35 + rnd * 2.2);`)
+        .replace('#include <project_vertex>', `#include <project_vertex>
+          vec2 here = gl_Position.xy / gl_Position.w, thrown = vec2(0.0);
+          vPush = pow(1.0 - smoothstep(0.0, 0.17, length((here - uPointer) * vec2(uAspect, 1.0))), 1.5) * uForce * 0.7;
+          for (int i = 0; i < ${HITS}; i++) {
+            float age = uTime - uHit[i].z;
+            if (age > 3.0) continue;
+            vec2 away = (here - uHit[i].xy) * vec2(uAspect, 1.0);
+            float far = length(away) + 0.0001, near = 1.0 - smoothstep(0.0, 0.17, far);
+            if (near <= 0.0) continue;
+            float power = near * uHit[i].w * (1.0 - exp(-age * 14.0)) * exp(-age * (1.7 + rnd * 1.8));
+            vec2 dir = uHitDir[i] * 0.8 + vec2(-uHitDir[i].y, uHitDir[i].x) * (fract(rnd * 57.3) - 0.5) * 1.8 + away / far * 0.4;
+            thrown += dir * power * (0.07 + rnd * rnd * 0.5);
+            vPush += power * 0.6;
+          }
+          gl_Position.xy += thrown / vec2(uAspect, 1.0) * gl_Position.w;`);
+      shader.fragmentShader = `varying float vPush;\n${shader.fragmentShader}`
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.18, 0.53), clamp(vPush * 1.3, 0.0, 1.0));`);
+    };
+    return material;
+  }
   function pts(arr, size, color, opacity) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
-    const m = new THREE.PointsMaterial({ size, color, transparent: true, opacity, sizeAttenuation: true, depthWrite: false });
+    const m = scatter(new THREE.PointsMaterial({ size, color, transparent: true, opacity, sizeAttenuation: true, depthWrite: false }));
     const p = new THREE.Points(g, m);
     group.add(p); return p;
   }
@@ -599,6 +653,39 @@ function buildGlobe() {
     ty = (e.clientX / innerWidth - .5) * .34;
   });
 
+  // where the pointer is over the globe, in the shader's -1..1 space
+  let hoverX = 0, hoverY = 0, over = false;
+  window.addEventListener('pointermove', e => { hoverX = e.clientX; hoverY = e.clientY; over = true; }, { passive: true });
+  window.addEventListener('pointercancel', () => { over = false; });
+  window.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') over = false; });
+  document.documentElement.addEventListener('pointerleave', () => { over = false; });
+  const aim = new THREE.Vector2(), hitAt = new THREE.Vector2();
+  let hitN = 0, hitTime = 0, wasOver = false;
+  function recordHit() {
+    const now = performance.now() / 1000;
+    fx.uTime.value = now;
+    if (!over || !wasOver) { hitAt.copy(aim); hitTime = now; wasOver = over; return; }
+    const gap = now - hitTime;
+    if (gap < 0.05) return;                              // 40 hits last long enough to fade before reuse
+    const dx = (aim.x - hitAt.x) * fx.uAspect.value, dy = aim.y - hitAt.y, dist = Math.hypot(dx, dy);
+    const strength = Math.min(1, Math.max(0, dist / gap - 0.5) / 3.5);   // slow movement throws nothing
+    if (strength > 0) {
+      fx.uHit.value[hitN].set((aim.x + hitAt.x) / 2, (aim.y + hitAt.y) / 2, now, strength);
+      fx.uHitDir.value[hitN].set(dx / dist, dy / dist);
+      hitN = (hitN + 1) % HITS;
+    }
+    hitAt.copy(aim); hitTime = now;
+  }
+  function followPointer() {
+    const r = canvas.getBoundingClientRect();
+    aim.set((hoverX - r.left) / r.width * 2 - 1, 1 - (hoverY - r.top) / r.height * 2);
+    if (over && fx.uForce.value < 0.02) fx.uPointer.value.copy(aim);   // appear at the pointer, don't fly in
+    if (over) fx.uPointer.value.lerp(aim, 0.16);
+    fx.uForce.value = lerp(fx.uForce.value, over ? 1 : 0, over ? 0.09 : 0.045);
+    recordHit();
+    if (introDone) fx.uBuild.value = lerp(fx.uBuild.value, 1, 0.032);
+  }
+
   /* --- grab to spin -------------------------------------------------
      Drag reads as a trackball: horizontal drag feeds the spin velocity
      (so a flick keeps coasting), vertical drag tilts and stays put.
@@ -641,7 +728,7 @@ function buildGlobe() {
     const aspect = r.width / r.height;
     const frac = Math.min(0.62, 0.85 * aspect);       // sphere / viewport height
     const visibleH = (R * 2) / frac;                  // world units across the viewport
-    camera.aspect = aspect;
+    camera.aspect = fx.uAspect.value = aspect;
     camera.position.z = visibleH / (2 * Math.tan(camera.fov * Math.PI / 360));
     camera.updateProjectionMatrix();
     lift = visibleH * 0.08;                           // centre at 42vh: crown clears the nav
@@ -656,6 +743,7 @@ function buildGlobe() {
   (function tick() {
     requestAnimationFrame(tick);
     if (!onScreen) return;
+    followPointer();
     if (!dragging) spinVel = lerp(spinVel, IDLE, 0.025);   // coast, then resume drift
     state.spin += spinVel;
     group.rotation.y = arcs.rotation.y = state.spin;
@@ -728,7 +816,8 @@ $$('.marquee').forEach((m, i) => {
     x += dir * (base + boost);
     if (dir < 0 && x <= -w) x += w;
     if (dir > 0 && x >= 0) x -= w;
-    row.style.transform = `translate3d(${x}px,0,0)`;
+    boost *= 0.96;                              // settle once scrolling stops
+    row.style.transform = `translate3d(${x}px,0,0) skewX(${(dir * boost * 1.6).toFixed(2)}deg)`;
     requestAnimationFrame(run);
   })();
 });
@@ -822,6 +911,7 @@ if (MOTION && !REDUCED) $$('[data-count]').forEach(el => {
     onUpdate: s => {
       const p = s.progress;
       rail.style.transform = `translate3d(${-p * (n - 1) * 100}vw,0,0)`;
+      rail.dispatchEvent(new CustomEvent('phase', { detail: p * (n - 1) }));   // pixels.js morphs its shape to this
       setActive(Math.round(p * (n - 1)));
       // parallax the ghost numerals + content
       panels.forEach((el, i) => {
@@ -830,6 +920,8 @@ if (MOTION && !REDUCED) $$('[data-count]').forEach(el => {
         if (ghost) ghost.style.transform = `translate(-50%,-52%) translateX(${local * 26}vw)`;
         el.querySelector('.phase__t').style.transform = `translateX(${local * -7}vw)`;
         el.style.opacity = String(1 - Math.min(Math.abs(local), 1) * 0.28);
+        // panels turn past like the faces of a drum
+        if (!REDUCED) el.style.transform = local ? `perspective(1600px) rotateY(${(local * 24).toFixed(2)}deg)` : '';
       });
     }
   });
@@ -932,75 +1024,123 @@ if (!REDUCED) $$('.foot__col').forEach((el, i) => {
 });
 
 /* ============================================================
-   18 · CLICK RIPPLES
-   Tapping the backdrop drops a stone in the water: a few concentric
-   rings race outward on an ease-out curve, thinning and fading.
-   Staggered radii + a trailing ring read as a surface wave rather
-   than a single expanding circle.
+   18 · HOVER PARTICLES
+   The dot grid of the dark chapters, drawn on a canvas. Dots have
+   weight: a slow pointer only lights them up, a fast one knocks them
+   flying in its direction, and a spring brings each one home.
+   Repaints only while the page scrolls or a dot is moving.
    ============================================================ */
 (() => {
-  const cv = $('#ripples');
-  if (!cv || REDUCED) { if (cv) cv.remove(); return; }
+  const chapters = $$('.chapter--dark');
+  if (REDUCED || !chapters.length || !window.matchMedia('(hover:hover)').matches) return;
+  const cv = document.createElement('canvas');
+  cv.className = 'dots';
+  cv.setAttribute('aria-hidden', 'true');
+  document.body.prepend(cv);
+  document.documentElement.classList.add('fx-dots');
   const ctx = cv.getContext('2d');
-  let dpr = 1, drops = [];
 
+  const pointer = { x: 0, y: 0, inside: false };
+  window.addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.inside = true; }, { passive: true });
+  window.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') pointer.inside = false; });
+  window.addEventListener('pointercancel', () => { pointer.inside = false; });
+  document.documentElement.addEventListener('pointerleave', () => { pointer.inside = false; });
+
+  const FINE = 13, REACH = 95, MAX_LOOSE = 2600;    // every second dot of the fine grid is a visible one
+  const loose = new Map();                           // dots that are moving or lit, by position in their chapter
+  const COLOURS = Array.from({ length: 21 }, (_, n) => {
+    const t = Math.min(1, n / 12);
+    return `rgba(255,${Math.round(255 - t * 209)},${Math.round(255 - t * 119)},`;
+  });
+  let W, H, x = 0, y = 0, inside = false, before = 0, last = '';
   function size() {
-    dpr = Math.min(devicePixelRatio || 1, 2);
-    cv.width = innerWidth * dpr;
-    cv.height = innerHeight * dpr;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    last = '';
   }
   size();
   window.addEventListener('resize', size);
 
-  // don't fire when the click was meant for something
-  const INTERACTIVE = 'a,button,input,textarea,select,label,.rev,.case,.mcard,.nav__pill,.mega,.search__box';
-  // fire on release, and only for a real click — dragging the globe
-  // shouldn't leave a trail of ripples behind it
-  let dn = null;
-  window.addEventListener('pointerdown', e => {
-    dn = (e.button === 0) ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
-  });
-  window.addEventListener('pointerup', e => {
-    if (!dn) return;
-    const moved = Math.hypot(e.clientX - dn.x, e.clientY - dn.y);
-    const held = performance.now() - dn.t;
-    dn = null;
-    if (moved > 6 || held > 600) return;
-    if (e.target.closest && e.target.closest(INTERACTIVE)) return;
-    drops.push({ x: e.clientX, y: e.clientY, t: performance.now() });
-    if (drops.length > 6) drops.shift();
-  });
-
-  const LIFE = 1500;
-  const easeOut = t => 1 - Math.pow(1 - t, 3);
-
-  (function draw() {
-    if (!drops.length) { requestAnimationFrame(draw); return; }   // nothing on screen to paint
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    const now = performance.now();
-    const reach = Math.max(innerWidth, innerHeight) * 0.42;
-
-    for (let i = drops.length - 1; i >= 0; i--) {
-      const d = drops[i];
-      const age = (now - d.t) / LIFE;
-      if (age >= 1) { drops.splice(i, 1); continue; }
-
-      const fade = Math.pow(1 - age, 2);
-      for (let k = 0; k < 3; k++) {
-        const r = easeOut(age) * reach - k * 30;
-        if (r <= 0) continue;
-        const a = fade * (0.30 - k * 0.085);
-        if (a <= 0) continue;
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
-        ctx.strokeStyle = k === 1 ? `rgba(255,46,136,${a * 0.8})` : `rgba(255,255,255,${a})`;
-        ctx.lineWidth = Math.max(0.4, (1 - age) * (k === 0 ? 1.7 : 1));
-        ctx.stroke();
+  // wake the dots along the path the pointer took since the last frame
+  function hit(boxes, fromX, fromY) {
+    const mx = x - fromX, my = y - fromY, moved = Math.hypot(mx, my), speed = Math.min(moved, 90);
+    const nx = moved ? mx / moved : 0, ny = moved ? my / moved : 0;
+    const x0 = Math.max(0, Math.min(x, fromX) - REACH), x1 = Math.min(W, Math.max(x, fromX) + REACH);
+    boxes.forEach((box, c) => {
+      const y0 = Math.max(0, box.top, Math.min(y, fromY) - REACH), y1 = Math.min(H, box.bottom, Math.max(y, fromY) + REACH);
+      for (let j = Math.ceil((y0 - box.top) / FINE); j <= (y1 - box.top) / FINE; j++) for (let i = Math.ceil(x0 / FINE); i <= x1 / FINE; i++) {
+        const gx = i * FINE, gy = box.top + j * FINE;
+        const along = moved ? Math.max(0, Math.min(1, ((gx - fromX) * mx + (gy - fromY) * my) / (moved * moved))) : 1;
+        const dx = gx - fromX - mx * along, dy = gy - fromY - my * along, d = Math.hypot(dx, dy);
+        if (d > REACH) continue;
+        const key = (c * 4096 + i) * 65536 + j, k = (1 - d / REACH) ** 1.4;
+        let p = loose.get(key);
+        if (!p) {
+          if (loose.size >= MAX_LOOSE) continue;
+          p = { c, i, j, x: 0, y: 0, vx: 0, vy: 0, heat: 0, rnd: Math.random() };
+          loose.set(key, p);
+        }
+        p.warm = Math.max(p.warm || 0, k * 0.55);
+        if (speed < 1.5) continue;
+        const kick = speed * k * (0.1 + p.rnd * 0.3), spray = (Math.random() - 0.5) * 1.5;
+        p.vx += (nx * 0.75 - ny * spray + dx / (d || 1) * 0.35) * kick;
+        p.vy += (ny * 0.75 + nx * spray + dy / (d || 1) * 0.35) * kick;
+        const v = Math.hypot(p.vx, p.vy);
+        if (v > 24) { p.vx *= 24 / v; p.vy *= 24 / v; }
+        p.heat = Math.min(1, p.heat + kick * 0.06);
       }
-    }
+    });
+  }
+
+  (function draw(now) {
     requestAnimationFrame(draw);
-  })();
+    const f = Math.min(3, (now - before) / 16.67) || 1;   // same motion on 60 and 144 Hz screens
+    before = now;
+    const boxes = chapters.map(c => c.getBoundingClientRect());
+    const fromX = inside ? x : pointer.x, fromY = inside ? y : pointer.y;
+    x = pointer.x; y = pointer.y; inside = pointer.inside;
+    const state = [x, y, inside, ...boxes.map(b => b.top.toFixed(1))].join();
+    if (state === last && !loose.size) return;
+    if (inside) hit(boxes, fromX, fromY);
+
+    let moving = false;
+    const drag = 0.93 ** f, cool = 0.955 ** f;
+    for (const [key, p] of loose) {
+      const pull = (0.006 + p.rnd * 0.009) * f;
+      p.vx = (p.vx - p.x * pull) * drag; p.vy = (p.vy - p.y * pull) * drag;
+      p.x += p.vx * f; p.y += p.vy * f;
+      const heat = Math.max(p.heat * cool, p.heat + ((p.warm || 0) - p.heat) * 0.12 * f);
+      if (Math.abs(heat - p.heat) > 0.002 || Math.abs(p.vx) + Math.abs(p.vy) > 0.03) moving = true;
+      p.heat = heat;
+      const done = !p.warm && heat < 0.02 && Math.abs(p.x) + Math.abs(p.y) < 0.6 && Math.abs(p.vx) + Math.abs(p.vy) < 0.05;
+      p.warm = 0;
+      if (done) { loose.delete(key); moving = true; }
+    }
+    if (state === last && !moving) return;
+    last = state;
+
+    ctx.clearRect(0, 0, W, H);
+    const still = new Path2D();
+    boxes.forEach((box, c) => {
+      const top = Math.max(0, box.top), end = Math.min(H, box.bottom);
+      for (let j = 2 * Math.ceil(((top - box.top) / FINE - 1) / 2) + 1; box.top + j * FINE < end; j += 2) {
+        for (let i = 1; i * FINE < W; i += 2) {
+          if (!loose.has((c * 4096 + i) * 65536 + j)) still.rect(i * FINE - .5, box.top + j * FINE - .5, 1, 1);
+        }
+      }
+    });
+    ctx.fillStyle = 'rgba(255,255,255,.085)';
+    ctx.fill(still);
+    for (const p of loose.values()) {
+      const box = boxes[p.c], px = p.i * FINE + p.x, py = box.top + p.j * FINE + p.y;
+      if (py < box.top || py > box.bottom || py < 0 || py > H) continue;
+      const alpha = Math.min(0.95, (p.i % 2 && p.j % 2 ? 0.085 : 0) + p.heat * 1.1), s = 1 + p.heat * (1.2 + p.rnd * 1.8);
+      ctx.fillStyle = COLOURS[Math.round(p.heat * 20)] + alpha.toFixed(2) + ')';
+      ctx.fillRect(px - s / 2, py - s / 2, s, s);
+    }
+  })(performance.now());
 })();
 
 
@@ -1061,6 +1201,41 @@ ${email}`;
     msg.className = 'cform__msg is-ok';
   });
 })();
+
+/* ============================================================
+   20 · SMALL-SCREEN MENU
+   ============================================================ */
+const navToggle = $('#navToggle'), mnav = $('#mnav');
+function setMenu(open) {
+  if (!navToggle) return;
+  mnav.classList.toggle('is-open', open);
+  navToggle.setAttribute('aria-expanded', String(open));
+}
+if (navToggle) {
+  navToggle.addEventListener('click', () => setMenu(!mnav.classList.contains('is-open')));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && mnav.classList.contains('is-open')) { setMenu(false); navToggle.focus(); }
+  });
+  document.addEventListener('pointerdown', e => { if (!nav.contains(e.target)) setMenu(false); });
+  document.addEventListener('focusin', e => { if (!nav.contains(e.target)) setMenu(false); });
+}
+
+/* ============================================================
+   21 · SELF-CHECKS
+   ============================================================ */
+$$('[data-check]').forEach(box => {
+  const items = $$('input', box);
+  box.addEventListener('change', () => {
+    const n = items.filter(i => i.checked).length, share = n / items.length;
+    $('[data-check-score]', box).textContent = n;
+    $('[data-check-bar]', box).style.transform = `scaleX(${share})`;
+    $('[data-check-text]', box).textContent =
+      share === 1 ? 'Nothing obvious to fix. Keep it that way.'
+      : share >= .7 ? 'A solid base. The gaps are worth closing one at a time.'
+      : share >= .4 ? 'Some of this is holding you back. Start at the top of the list.'
+      : 'There is a lot to gain here. Start with the first box you left empty.';
+  });
+});
 
 /* ============================================================
    BOOT
