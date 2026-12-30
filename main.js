@@ -535,27 +535,40 @@ function buildGlobe() {
     const lon = Math.atan2(z, x) * 180 / Math.PI;
     (isLand(lon, lat) ? land : sea).push(x * R, y * R, z * R);
   }
-  // Hover: dots near the pointer are pushed aside on screen and tinted, then
-  // ease back. Done in the vertex shader, so 115k dots cost no JavaScript.
+  // Hover: dots light up near the pointer. A fast pointer leaves a trail of hits
+  // (position, start time, strength, direction); each throws the dots around it,
+  // which then drift home. Done in the vertex shader, so 115k dots cost no JavaScript.
   // uBuild flies the dots in from a loose cloud when the page opens.
+  const HITS = 40;
   const fx = {
+    uHit: { value: Array.from({ length: HITS }, () => new THREE.Vector4(0, 0, -99, 0)) },
+    uHitDir: { value: Array.from({ length: HITS }, () => new THREE.Vector2()) }, uTime: { value: 0 },
     uPointer: { value: new THREE.Vector2(9, 9) }, uForce: { value: 0 },
     uAspect: { value: 1 }, uBuild: { value: 0 }
   };
   function scatter(material) {
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, fx);
-      shader.vertexShader = `uniform vec2 uPointer; uniform float uForce, uAspect, uBuild; varying float vPush;\n${shader.vertexShader}`
+      shader.vertexShader = `uniform vec2 uPointer; uniform float uForce, uAspect, uBuild, uTime;
+        uniform vec4 uHit[${HITS}]; uniform vec2 uHitDir[${HITS}]; varying float vPush;\n${shader.vertexShader}`
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           float rnd = fract(sin(dot(position, vec3(12.99, 78.23, 37.72))) * 43758.55);
           transformed *= 1.0 + (1.0 - uBuild) * (0.35 + rnd * 2.2);`)
         .replace('#include <project_vertex>', `#include <project_vertex>
-          vec2 away = (gl_Position.xy / gl_Position.w - uPointer) * vec2(uAspect, 1.0);
-          float far = length(away) + 0.0001;
-          vPush = pow(1.0 - smoothstep(0.0, 0.19, far), 1.5) * uForce;
-          vec2 dir = away / far;
-          dir += vec2(-dir.y, dir.x) * (rnd - 0.5) * 1.1;   // a little swirl, so it reads as dust
-          gl_Position.xy += dir / vec2(uAspect, 1.0) * vPush * (0.085 + rnd * 0.11) * gl_Position.w;`);
+          vec2 here = gl_Position.xy / gl_Position.w, thrown = vec2(0.0);
+          vPush = pow(1.0 - smoothstep(0.0, 0.17, length((here - uPointer) * vec2(uAspect, 1.0))), 1.5) * uForce * 0.7;
+          for (int i = 0; i < ${HITS}; i++) {
+            float age = uTime - uHit[i].z;
+            if (age > 3.0) continue;
+            vec2 away = (here - uHit[i].xy) * vec2(uAspect, 1.0);
+            float far = length(away) + 0.0001, near = 1.0 - smoothstep(0.0, 0.17, far);
+            if (near <= 0.0) continue;
+            float power = near * uHit[i].w * (1.0 - exp(-age * 14.0)) * exp(-age * (1.7 + rnd * 1.8));
+            vec2 dir = uHitDir[i] * 0.8 + vec2(-uHitDir[i].y, uHitDir[i].x) * (fract(rnd * 57.3) - 0.5) * 1.8 + away / far * 0.4;
+            thrown += dir * power * (0.07 + rnd * rnd * 0.5);
+            vPush += power * 0.6;
+          }
+          gl_Position.xy += thrown / vec2(uAspect, 1.0) * gl_Position.w;`);
       shader.fragmentShader = `varying float vPush;\n${shader.fragmentShader}`
         .replace('#include <color_fragment>', `#include <color_fragment>
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.18, 0.53), clamp(vPush * 1.3, 0.0, 1.0));`);
@@ -631,13 +644,30 @@ function buildGlobe() {
   window.addEventListener('pointercancel', () => { over = false; });
   window.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') over = false; });
   document.documentElement.addEventListener('pointerleave', () => { over = false; });
-  const aim = new THREE.Vector2();
+  const aim = new THREE.Vector2(), hitAt = new THREE.Vector2();
+  let hitN = 0, hitTime = 0, wasOver = false;
+  function recordHit() {
+    const now = performance.now() / 1000;
+    fx.uTime.value = now;
+    if (!over || !wasOver) { hitAt.copy(aim); hitTime = now; wasOver = over; return; }
+    const gap = now - hitTime;
+    if (gap < 0.05) return;                              // 40 hits last long enough to fade before reuse
+    const dx = (aim.x - hitAt.x) * fx.uAspect.value, dy = aim.y - hitAt.y, dist = Math.hypot(dx, dy);
+    const strength = Math.min(1, Math.max(0, dist / gap - 0.5) / 3.5);   // slow movement throws nothing
+    if (strength > 0) {
+      fx.uHit.value[hitN].set((aim.x + hitAt.x) / 2, (aim.y + hitAt.y) / 2, now, strength);
+      fx.uHitDir.value[hitN].set(dx / dist, dy / dist);
+      hitN = (hitN + 1) % HITS;
+    }
+    hitAt.copy(aim); hitTime = now;
+  }
   function followPointer() {
     const r = canvas.getBoundingClientRect();
     aim.set((hoverX - r.left) / r.width * 2 - 1, 1 - (hoverY - r.top) / r.height * 2);
     if (over && fx.uForce.value < 0.02) fx.uPointer.value.copy(aim);   // appear at the pointer, don't fly in
     if (over) fx.uPointer.value.lerp(aim, 0.16);
     fx.uForce.value = lerp(fx.uForce.value, over ? 1 : 0, over ? 0.09 : 0.045);
+    recordHit();
     if (introDone) fx.uBuild.value = lerp(fx.uBuild.value, 1, 0.032);
   }
 
@@ -977,9 +1007,10 @@ if (!REDUCED) $$('.foot__col').forEach((el, i) => {
 
 /* ============================================================
    18 · HOVER PARTICLES
-   The dot grid of the dark chapters, drawn on a canvas so the dots
-   can part around the pointer, light up and drift back. Repaints
-   only while the page scrolls or a dot is moving.
+   The dot grid of the dark chapters, drawn on a canvas. Dots have
+   weight: a slow pointer only lights them up, a fast one knocks them
+   flying in its direction, and a spring brings each one home.
+   Repaints only while the page scrolls or a dot is moving.
    ============================================================ */
 (() => {
   const chapters = $$('.chapter--dark');
@@ -997,8 +1028,13 @@ if (!REDUCED) $$('.foot__col').forEach((el, i) => {
   window.addEventListener('pointercancel', () => { pointer.inside = false; });
   document.documentElement.addEventListener('pointerleave', () => { pointer.inside = false; });
 
-  const GRID = 26, REACH = 105, PUSH = 38;
-  let W, H, x = 0, y = 0, force = 0, last = '';
+  const FINE = 13, REACH = 95, MAX_LOOSE = 2600;    // every second dot of the fine grid is a visible one
+  const loose = new Map();                           // dots that are moving or lit, by position in their chapter
+  const COLOURS = Array.from({ length: 21 }, (_, n) => {
+    const t = Math.min(1, n / 12);
+    return `rgba(255,${Math.round(255 - t * 209)},${Math.round(255 - t * 119)},`;
+  });
+  let W, H, x = 0, y = 0, inside = false, before = 0, last = '';
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight;
@@ -1009,50 +1045,84 @@ if (!REDUCED) $$('.foot__col').forEach((el, i) => {
   size();
   window.addEventListener('resize', size);
 
-  (function draw() {
-    requestAnimationFrame(draw);
-    const on = pointer.inside;
-    if (on && force < 0.02) { x = pointer.x; y = pointer.y; }
-    if (on) { x = lerp(x, pointer.x, 0.14); y = lerp(y, pointer.y, 0.14); }
-    force = lerp(force, on ? 1 : 0, 0.08);
-    if (force < 0.004) force = 0;
+  // wake the dots along the path the pointer took since the last frame
+  function hit(boxes, fromX, fromY) {
+    const mx = x - fromX, my = y - fromY, moved = Math.hypot(mx, my), speed = Math.min(moved, 90);
+    const nx = moved ? mx / moved : 0, ny = moved ? my / moved : 0;
+    const x0 = Math.max(0, Math.min(x, fromX) - REACH), x1 = Math.min(W, Math.max(x, fromX) + REACH);
+    boxes.forEach((box, c) => {
+      const y0 = Math.max(0, box.top, Math.min(y, fromY) - REACH), y1 = Math.min(H, box.bottom, Math.max(y, fromY) + REACH);
+      for (let j = Math.ceil((y0 - box.top) / FINE); j <= (y1 - box.top) / FINE; j++) for (let i = Math.ceil(x0 / FINE); i <= x1 / FINE; i++) {
+        const gx = i * FINE, gy = box.top + j * FINE;
+        const along = moved ? Math.max(0, Math.min(1, ((gx - fromX) * mx + (gy - fromY) * my) / (moved * moved))) : 1;
+        const dx = gx - fromX - mx * along, dy = gy - fromY - my * along, d = Math.hypot(dx, dy);
+        if (d > REACH) continue;
+        const key = (c * 4096 + i) * 65536 + j, k = (1 - d / REACH) ** 1.4;
+        let p = loose.get(key);
+        if (!p) {
+          if (loose.size >= MAX_LOOSE) continue;
+          p = { c, i, j, x: 0, y: 0, vx: 0, vy: 0, heat: 0, rnd: Math.random() };
+          loose.set(key, p);
+        }
+        p.warm = Math.max(p.warm || 0, k * 0.55);
+        if (speed < 1.5) continue;
+        const kick = speed * k * (0.1 + p.rnd * 0.3), spray = (Math.random() - 0.5) * 1.5;
+        p.vx += (nx * 0.75 - ny * spray + dx / (d || 1) * 0.35) * kick;
+        p.vy += (ny * 0.75 + nx * spray + dy / (d || 1) * 0.35) * kick;
+        const v = Math.hypot(p.vx, p.vy);
+        if (v > 24) { p.vx *= 24 / v; p.vy *= 24 / v; }
+        p.heat = Math.min(1, p.heat + kick * 0.06);
+      }
+    });
+  }
 
+  (function draw(now) {
+    requestAnimationFrame(draw);
+    const f = Math.min(3, (now - before) / 16.67) || 1;   // same motion on 60 and 144 Hz screens
+    before = now;
     const boxes = chapters.map(c => c.getBoundingClientRect());
-    const state = [x.toFixed(1), y.toFixed(1), force.toFixed(3), ...boxes.map(b => b.top.toFixed(1))].join();
-    if (state === last) return;
+    const fromX = inside ? x : pointer.x, fromY = inside ? y : pointer.y;
+    x = pointer.x; y = pointer.y; inside = pointer.inside;
+    const state = [x, y, inside, ...boxes.map(b => b.top.toFixed(1))].join();
+    if (state === last && !loose.size) return;
+    if (inside) hit(boxes, fromX, fromY);
+
+    let moving = false;
+    const drag = 0.93 ** f, cool = 0.955 ** f;
+    for (const [key, p] of loose) {
+      const pull = (0.006 + p.rnd * 0.009) * f;
+      p.vx = (p.vx - p.x * pull) * drag; p.vy = (p.vy - p.y * pull) * drag;
+      p.x += p.vx * f; p.y += p.vy * f;
+      const heat = Math.max(p.heat * cool, p.heat + ((p.warm || 0) - p.heat) * 0.12 * f);
+      if (Math.abs(heat - p.heat) > 0.002 || Math.abs(p.vx) + Math.abs(p.vy) > 0.03) moving = true;
+      p.heat = heat;
+      const done = !p.warm && heat < 0.02 && Math.abs(p.x) + Math.abs(p.y) < 0.6 && Math.abs(p.vx) + Math.abs(p.vy) < 0.05;
+      p.warm = 0;
+      if (done) { loose.delete(key); moving = true; }
+    }
+    if (state === last && !moving) return;
     last = state;
 
     ctx.clearRect(0, 0, W, H);
-    for (const box of boxes) {
+    const still = new Path2D();
+    boxes.forEach((box, c) => {
       const top = Math.max(0, box.top), end = Math.min(H, box.bottom);
-      if (end <= top) continue;
-      const still = new Path2D();
-      const first = Math.floor((top - box.top) / GRID);
-      for (let gy = box.top + first * GRID + GRID / 2; gy < end; gy += GRID) {
-        if (gy < top) continue;
-        for (let gx = GRID / 2; gx < W; gx += GRID) {
-          if (!force || Math.hypot(gx - x, gy - y) > REACH) still.rect(gx - .5, gy - .5, 1, 1);
+      for (let j = 2 * Math.ceil(((top - box.top) / FINE - 1) / 2) + 1; box.top + j * FINE < end; j += 2) {
+        for (let i = 1; i * FINE < W; i += 2) {
+          if (!loose.has((c * 4096 + i) * 65536 + j)) still.rect(i * FINE - .5, box.top + j * FINE - .5, 1, 1);
         }
       }
-      ctx.fillStyle = 'rgba(255,255,255,.085)';
-      ctx.fill(still);
-      if (!force) continue;
-
-      // near the pointer the grid is twice as fine; the extra dots fade in from nothing
-      const FINE = GRID / 2;
-      const rows = [Math.ceil((Math.max(top, y - REACH) - box.top) / FINE), Math.floor((Math.min(end, y + REACH) - box.top) / FINE)];
-      const cols = [Math.ceil(Math.max(0, x - REACH) / FINE), Math.floor(Math.min(W, x + REACH) / FINE)];
-      for (let j = rows[0]; j <= rows[1]; j++) for (let i = cols[0]; i <= cols[1]; i++) {
-        const gx = i * FINE, gy = box.top + j * FINE, dx = gx - x, dy = gy - y, d = Math.hypot(dx, dy) || 1;
-        if (d > REACH) continue;
-        const rnd = Math.abs(Math.sin(i * 12.99 + j * 78.23) * 43758.55) % 1;
-        const k = (1 - d / REACH) ** 1.5 * force, push = k * PUSH * (0.7 + rnd * 0.6), turn = (rnd - 0.5) * push * 0.7;
-        const rest = i % 2 && j % 2 ? 0.085 : 0, s = 1 + k * (1.6 + rnd * 1.8);
-        ctx.fillStyle = `rgba(255,${Math.round(255 - Math.min(1, k * 1.6) * 209)},${Math.round(255 - Math.min(1, k * 1.6) * 119)},${Math.min(0.9, rest + k * 1.1)})`;
-        ctx.fillRect(gx + (dx * push - dy * turn) / d - s / 2, gy + (dy * push + dx * turn) / d - s / 2, s, s);
-      }
+    });
+    ctx.fillStyle = 'rgba(255,255,255,.085)';
+    ctx.fill(still);
+    for (const p of loose.values()) {
+      const box = boxes[p.c], px = p.i * FINE + p.x, py = box.top + p.j * FINE + p.y;
+      if (py < box.top || py > box.bottom || py < 0 || py > H) continue;
+      const alpha = Math.min(0.95, (p.i % 2 && p.j % 2 ? 0.085 : 0) + p.heat * 1.1), s = 1 + p.heat * (1.2 + p.rnd * 1.8);
+      ctx.fillStyle = COLOURS[Math.round(p.heat * 20)] + alpha.toFixed(2) + ')';
+      ctx.fillRect(px - s / 2, py - s / 2, s, s);
     }
-  })();
+  })(performance.now());
 })();
 
 

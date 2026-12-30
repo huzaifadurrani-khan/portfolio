@@ -25,3 +25,5 @@
 - Every page at 320, 768, 1100 and 1920 px: nothing overflows or is cut off
 - Touch screens and reduced motion keep the still dots
 - Known limit: the white method section has still dots
+- Particles: resting mouse leaves no hole, a fast swipe throws the dots, they settle within about 3 seconds; 60 fps while swiping (GTX 1050 Ti only)
+- Five services removed; menu, search, footer and links checked for leftovers
