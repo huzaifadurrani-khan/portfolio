@@ -18,3 +18,10 @@
 
 ## Not tested
 - Safari, Firefox, real phones, a real screen reader, a real mail app
+
+## Hover particles — 2026-12-30
+
+- Clicking the page draws no rings; dots part around the mouse on the dark sections of every page checked; no errors
+- Every page at 320, 768, 1100 and 1920 px: nothing overflows or is cut off
+- Touch screens and reduced motion keep the still dots
+- Known limit: the white method section has still dots
