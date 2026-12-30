@@ -50,8 +50,9 @@
    ------------------------------------------------------------ */
 .defs{position:absolute;width:0;height:0;overflow:hidden}
 
-/* click ripples — a fixed sheet of "water" behind every dark chapter */
-.ripples{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+/* hover particles — a fixed canvas behind every dark chapter, drawn by main.js */
+.dots{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.fx-dots .chapter--dark::before{display:none}   /* the static dots, replaced by the canvas */
 
 .ink{position:absolute;bottom:0;left:0;right:0;height:100vh;
   z-index:40;overflow:hidden;pointer-events:none}
@@ -545,7 +546,6 @@ main:focus{outline:none}
 /* ============================================================
    PIXELS  (pixels.js)
    ============================================================ */
-.fx-dots .chapter--dark::before{display:none}   /* drawn on a canvas instead */
 .method__cloud,.deserve__cloud,.page__cloud{position:absolute;pointer-events:none}
 .method__cloud{right:0;top:50%;width:46vw;height:84vh;transform:translateY(-50%)}
 .method__viewport{position:relative}

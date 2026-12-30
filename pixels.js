@@ -1,6 +1,6 @@
 /* ============================================================
-   Pixels — a dot grid that parts around the pointer, and point
-   clouds that change shape. Plain canvas and WebGL, no library.
+   Pixels — point clouds that change shape and part around the
+   pointer. Plain canvas and WebGL, no library.
    Nothing here runs when the visitor prefers reduced motion.
    ============================================================ */
 (() => {
@@ -15,69 +15,7 @@ window.addEventListener('pointercancel', () => { pointer.inside = false; });
 document.documentElement.addEventListener('pointerleave', () => { pointer.inside = false; });
 
 /* ============================================================
-   1 · DOT GRID
-   Takes over the CSS dots of the dark chapters, on the same 26px
-   grid. Repaints only while the page scrolls or a dot is moving.
-   ============================================================ */
-(() => {
-  const chapters = [...document.querySelectorAll('.chapter--dark')];
-  if (!chapters.length || !window.matchMedia('(hover:hover)').matches) return;
-  const cv = document.createElement('canvas');
-  cv.className = 'ripples';
-  cv.setAttribute('aria-hidden', 'true');
-  document.body.prepend(cv);
-  document.documentElement.classList.add('fx-dots');
-  const ctx = cv.getContext('2d');
-
-  const GRID = 26, REACH = 170, PUSH = 46;
-  let W, H, x = 0, y = 0, force = 0, last = '';
-  function size() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    W = innerWidth; H = innerHeight;
-    cv.width = W * dpr; cv.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    last = '';
-  }
-  size();
-  window.addEventListener('resize', size);
-
-  (function draw() {
-    requestAnimationFrame(draw);
-    const on = pointer.inside;
-    if (on && force < 0.02) { x = pointer.x; y = pointer.y; }
-    if (on) { x = lerp(x, pointer.x, 0.14); y = lerp(y, pointer.y, 0.14); }
-    force = lerp(force, on ? 1 : 0, 0.08);
-    if (force < 0.004) force = 0;
-
-    const boxes = chapters.map(c => c.getBoundingClientRect());
-    const state = [x.toFixed(1), y.toFixed(1), force.toFixed(3), ...boxes.map(b => b.top.toFixed(1))].join();
-    if (state === last) return;
-    last = state;
-
-    ctx.clearRect(0, 0, W, H);
-    for (const box of boxes) {
-      const top = Math.max(0, box.top), end = Math.min(H, box.bottom);
-      if (end <= top) continue;
-      const still = new Path2D();
-      const first = Math.floor((top - box.top) / GRID);
-      for (let gy = box.top + first * GRID + GRID / 2; gy < end; gy += GRID) {
-        if (gy < top) continue;
-        for (let gx = GRID / 2; gx < W; gx += GRID) {
-          const dx = gx - x, dy = gy - y, d = Math.hypot(dx, dy);
-          if (!force || d > REACH) { still.rect(gx - .5, gy - .5, 1, 1); continue; }
-          const k = (1 - d / REACH) ** 2 * force, r = d || 1, s = 1 + k * 2.2;
-          ctx.fillStyle = `rgba(255,${Math.round(255 - k * 209)},${Math.round(255 - k * 119)},${0.09 + k * 0.7})`;
-          ctx.fillRect(gx + dx / r * k * PUSH - s / 2, gy + dy / r * k * PUSH - s / 2, s, s);
-        }
-      }
-      ctx.fillStyle = 'rgba(255,255,255,.085)';
-      ctx.fill(still);
-    }
-  })();
-})();
-
-/* ============================================================
-   2 · SHAPES  — each returns a point roughly inside a unit ball
+   1 · SHAPES  — each returns a point roughly inside a unit ball
    ============================================================ */
 const TAU = Math.PI * 2;
 const SHAPES = {
@@ -117,7 +55,7 @@ const SHAPES = {
 const cloudOf = (name, n) => { const out = new Float32Array(n * 3); for (let i = 0; i < n; i++) out.set(SHAPES[name](), i * 3); return out; };
 
 /* ============================================================
-   3 · POINT CLOUD
+   2 · POINT CLOUD
    data-cloud="ring"            one shape
    data-cloud="dust wave cube"  several; set .progress to move
    between them (0 = first, 1.5 = halfway from second to third)

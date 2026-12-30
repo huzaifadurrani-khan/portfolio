@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — hover particles
+
+- Clicking no longer sends rings across the page
+- The background dots part around the pointer, turn pink and drift back (now shared by every version)
+
 ## Unreleased — 3D pixels
 
 - Globe: the dots fly in on load, part around the pointer and drift back; dragging to spin works on desktop again (an invisible box was covering it)
