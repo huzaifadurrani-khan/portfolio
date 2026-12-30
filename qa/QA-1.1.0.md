@@ -27,3 +27,9 @@
 - Known limit: the white method section has still dots
 - Particles: resting mouse leaves no hole, a fast swipe throws the dots, they settle within about 3 seconds; 60 fps while swiping (GTX 1050 Ti only)
 - Five services removed; menu, search, footer and links checked for leftovers
+
+## Grains and torn edge — 2026-12-30
+
+- Edge and section are the same black (10,10,11); no straight cuts at 1440x800, 1536x730, 1920x1080 and 390x800
+- Known limit: the edge starts at 67 to 74% depending on the window size (70% at 1440x800), because the page length changes with it
+- Method shapes at 60 fps while scrolling (GTX 1050 Ti only)
