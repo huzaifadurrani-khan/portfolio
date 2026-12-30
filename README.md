@@ -62,16 +62,15 @@ capped at 85% of width, so it never bursts out of a portrait screen.
 with ghost numerals counter-parallaxing and a tracker filling in beneath. The pin
 carries `refreshPriority` so it recalculates before anything measuring its height.
 
-**Click ripples.** A fixed canvas behind the dark chapters. Clicking the backdrop
-drops concentric rings on an ease-out curve. They fire on release and only when the
-pointer moved under 6px, so dragging the globe doesn't leave a trail.
+**Hover particles.** The dot grid of the dark chapters is drawn on a fixed canvas. The dots
+part around the pointer, turn pink and drift back. Mouse only; clicking has no effect.
 
 Other pieces: text scramble/decode, per-character blur-up reveals, a velocity-reactive
 marquee, magnetic buttons, a drag carousel, arc text on an SVG path, and a mega-menu.
 
 ## Accessibility & performance
 
-- `prefers-reduced-motion` disables the intro, the reveals, the globe, the ripples,
+- `prefers-reduced-motion` disables the intro, the reveals, the globe, the hover particles,
   the marquees, the review carousel and the (expensive) SVG filter, and resolves everything to its final state
 - Intro plays once per session; `?nointro=1` skips it
 - Globe drops to ~46k points under 760px and uses `touch-action: pan-y` so it

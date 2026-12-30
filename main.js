@@ -554,10 +554,37 @@ function buildGlobe() {
     const lon = Math.atan2(z, x) * 180 / Math.PI;
     (isLand(lon, lat) ? land : sea).push(x * R, y * R, z * R);
   }
+  // Hover: dots near the pointer are pushed aside on screen and tinted, then
+  // ease back. Done in the vertex shader, so 115k dots cost no JavaScript.
+  // uBuild flies the dots in from a loose cloud when the page opens.
+  const fx = {
+    uPointer: { value: new THREE.Vector2(9, 9) }, uForce: { value: 0 },
+    uAspect: { value: 1 }, uBuild: { value: 0 }
+  };
+  function scatter(material) {
+    material.onBeforeCompile = shader => {
+      Object.assign(shader.uniforms, fx);
+      shader.vertexShader = `uniform vec2 uPointer; uniform float uForce, uAspect, uBuild; varying float vPush;\n${shader.vertexShader}`
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+          float rnd = fract(sin(dot(position, vec3(12.99, 78.23, 37.72))) * 43758.55);
+          transformed *= 1.0 + (1.0 - uBuild) * (0.35 + rnd * 2.2);`)
+        .replace('#include <project_vertex>', `#include <project_vertex>
+          vec2 away = (gl_Position.xy / gl_Position.w - uPointer) * vec2(uAspect, 1.0);
+          float far = length(away) + 0.0001;
+          vPush = pow(1.0 - smoothstep(0.0, 0.34, far), 1.5) * uForce;
+          vec2 dir = away / far;
+          dir += vec2(-dir.y, dir.x) * (rnd - 0.5) * 1.1;   // a little swirl, so it reads as dust
+          gl_Position.xy += dir / vec2(uAspect, 1.0) * vPush * (0.16 + rnd * 0.2) * gl_Position.w;`);
+      shader.fragmentShader = `varying float vPush;\n${shader.fragmentShader}`
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.18, 0.53), clamp(vPush * 1.3, 0.0, 1.0));`);
+    };
+    return material;
+  }
   function pts(arr, size, color, opacity) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
-    const m = new THREE.PointsMaterial({ size, color, transparent: true, opacity, sizeAttenuation: true, depthWrite: false });
+    const m = scatter(new THREE.PointsMaterial({ size, color, transparent: true, opacity, sizeAttenuation: true, depthWrite: false }));
     const p = new THREE.Points(g, m);
     group.add(p); return p;
   }
@@ -617,6 +644,22 @@ function buildGlobe() {
     ty = (e.clientX / innerWidth - .5) * .34;
   });
 
+  // where the pointer is over the globe, in the shader's -1..1 space
+  let hoverX = 0, hoverY = 0, over = false;
+  window.addEventListener('pointermove', e => { hoverX = e.clientX; hoverY = e.clientY; over = true; }, { passive: true });
+  window.addEventListener('pointercancel', () => { over = false; });
+  window.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') over = false; });
+  document.documentElement.addEventListener('pointerleave', () => { over = false; });
+  const aim = new THREE.Vector2();
+  function followPointer() {
+    const r = canvas.getBoundingClientRect();
+    aim.set((hoverX - r.left) / r.width * 2 - 1, 1 - (hoverY - r.top) / r.height * 2);
+    if (over && fx.uForce.value < 0.02) fx.uPointer.value.copy(aim);   // appear at the pointer, don't fly in
+    if (over) fx.uPointer.value.lerp(aim, 0.16);
+    fx.uForce.value = lerp(fx.uForce.value, over ? 1 : 0, over ? 0.09 : 0.045);
+    if (introDone) fx.uBuild.value = lerp(fx.uBuild.value, 1, 0.032);
+  }
+
   /* --- grab to spin -------------------------------------------------
      Drag reads as a trackball: horizontal drag feeds the spin velocity
      (so a flick keeps coasting), vertical drag tilts and stays put.
@@ -659,7 +702,7 @@ function buildGlobe() {
     const aspect = r.width / r.height;
     const frac = Math.min(0.62, 0.85 * aspect);       // sphere / viewport height
     const visibleH = (R * 2) / frac;                  // world units across the viewport
-    camera.aspect = aspect;
+    camera.aspect = fx.uAspect.value = aspect;
     camera.position.z = visibleH / (2 * Math.tan(camera.fov * Math.PI / 360));
     camera.updateProjectionMatrix();
     lift = visibleH * 0.08;                           // centre at 42vh: crown clears the nav
@@ -674,6 +717,7 @@ function buildGlobe() {
   (function tick() {
     requestAnimationFrame(tick);
     if (!onScreen) return;
+    followPointer();
     if (!dragging) spinVel = lerp(spinVel, IDLE, 0.025);   // coast, then resume drift
     state.spin += spinVel;
     group.rotation.y = arcs.rotation.y = state.spin;
@@ -950,74 +994,82 @@ if (!REDUCED) $$('.foot__col').forEach((el, i) => {
 });
 
 /* ============================================================
-   18 · CLICK RIPPLES
-   Tapping the backdrop drops a stone in the water: a few concentric
-   rings race outward on an ease-out curve, thinning and fading.
-   Staggered radii + a trailing ring read as a surface wave rather
-   than a single expanding circle.
+   18 · HOVER PARTICLES
+   The dot grid of the dark chapters, drawn on a canvas so the dots
+   can part around the pointer, light up and drift back. Repaints
+   only while the page scrolls or a dot is moving.
    ============================================================ */
 (() => {
-  const cv = $('#ripples');
-  if (!cv || REDUCED) { if (cv) cv.remove(); return; }
+  const chapters = $$('.chapter--dark');
+  if (REDUCED || !chapters.length || !window.matchMedia('(hover:hover)').matches) return;
+  const cv = document.createElement('canvas');
+  cv.className = 'dots';
+  cv.setAttribute('aria-hidden', 'true');
+  document.body.prepend(cv);
+  document.documentElement.classList.add('fx-dots');
   const ctx = cv.getContext('2d');
-  let dpr = 1, drops = [];
 
+  const pointer = { x: 0, y: 0, inside: false };
+  window.addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.inside = true; }, { passive: true });
+  window.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') pointer.inside = false; });
+  window.addEventListener('pointercancel', () => { pointer.inside = false; });
+  document.documentElement.addEventListener('pointerleave', () => { pointer.inside = false; });
+
+  const GRID = 26, REACH = 190, PUSH = 74;
+  let W, H, x = 0, y = 0, force = 0, last = '';
   function size() {
-    dpr = Math.min(devicePixelRatio || 1, 2);
-    cv.width = innerWidth * dpr;
-    cv.height = innerHeight * dpr;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    last = '';
   }
   size();
   window.addEventListener('resize', size);
 
-  // don't fire when the click was meant for something
-  const INTERACTIVE = 'a,button,input,textarea,select,label,.rev,.case,.mcard,.nav__pill,.mega,.search__box';
-  // fire on release, and only for a real click — dragging the globe
-  // shouldn't leave a trail of ripples behind it
-  let dn = null;
-  window.addEventListener('pointerdown', e => {
-    dn = (e.button === 0) ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
-  });
-  window.addEventListener('pointerup', e => {
-    if (!dn) return;
-    const moved = Math.hypot(e.clientX - dn.x, e.clientY - dn.y);
-    const held = performance.now() - dn.t;
-    dn = null;
-    if (moved > 6 || held > 600) return;
-    if (e.target.closest && e.target.closest(INTERACTIVE)) return;
-    drops.push({ x: e.clientX, y: e.clientY, t: performance.now() });
-    if (drops.length > 6) drops.shift();
-  });
-
-  const LIFE = 1500;
-  const easeOut = t => 1 - Math.pow(1 - t, 3);
-
   (function draw() {
-    if (!drops.length) { requestAnimationFrame(draw); return; }   // nothing on screen to paint
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    const now = performance.now();
-    const reach = Math.max(innerWidth, innerHeight) * 0.42;
+    requestAnimationFrame(draw);
+    const on = pointer.inside;
+    if (on && force < 0.02) { x = pointer.x; y = pointer.y; }
+    if (on) { x = lerp(x, pointer.x, 0.14); y = lerp(y, pointer.y, 0.14); }
+    force = lerp(force, on ? 1 : 0, 0.08);
+    if (force < 0.004) force = 0;
 
-    for (let i = drops.length - 1; i >= 0; i--) {
-      const d = drops[i];
-      const age = (now - d.t) / LIFE;
-      if (age >= 1) { drops.splice(i, 1); continue; }
+    const boxes = chapters.map(c => c.getBoundingClientRect());
+    const state = [x.toFixed(1), y.toFixed(1), force.toFixed(3), ...boxes.map(b => b.top.toFixed(1))].join();
+    if (state === last) return;
+    last = state;
 
-      const fade = Math.pow(1 - age, 2);
-      for (let k = 0; k < 3; k++) {
-        const r = easeOut(age) * reach - k * 30;
-        if (r <= 0) continue;
-        const a = fade * (0.30 - k * 0.085);
-        if (a <= 0) continue;
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
-        ctx.strokeStyle = k === 1 ? `rgba(255,46,136,${a * 0.8})` : `rgba(255,255,255,${a})`;
-        ctx.lineWidth = Math.max(0.4, (1 - age) * (k === 0 ? 1.7 : 1));
-        ctx.stroke();
+    ctx.clearRect(0, 0, W, H);
+    for (const box of boxes) {
+      const top = Math.max(0, box.top), end = Math.min(H, box.bottom);
+      if (end <= top) continue;
+      const still = new Path2D();
+      const first = Math.floor((top - box.top) / GRID);
+      for (let gy = box.top + first * GRID + GRID / 2; gy < end; gy += GRID) {
+        if (gy < top) continue;
+        for (let gx = GRID / 2; gx < W; gx += GRID) {
+          if (!force || Math.hypot(gx - x, gy - y) > REACH) still.rect(gx - .5, gy - .5, 1, 1);
+        }
+      }
+      ctx.fillStyle = 'rgba(255,255,255,.085)';
+      ctx.fill(still);
+      if (!force) continue;
+
+      // near the pointer the grid is twice as fine; the extra dots fade in from nothing
+      const FINE = GRID / 2;
+      const rows = [Math.ceil((Math.max(top, y - REACH) - box.top) / FINE), Math.floor((Math.min(end, y + REACH) - box.top) / FINE)];
+      const cols = [Math.ceil(Math.max(0, x - REACH) / FINE), Math.floor(Math.min(W, x + REACH) / FINE)];
+      for (let j = rows[0]; j <= rows[1]; j++) for (let i = cols[0]; i <= cols[1]; i++) {
+        const gx = i * FINE, gy = box.top + j * FINE, dx = gx - x, dy = gy - y, d = Math.hypot(dx, dy) || 1;
+        if (d > REACH) continue;
+        const rnd = Math.abs(Math.sin(i * 12.99 + j * 78.23) * 43758.55) % 1;
+        const k = (1 - d / REACH) ** 1.5 * force, push = k * PUSH * (0.7 + rnd * 0.6), turn = (rnd - 0.5) * push * 0.7;
+        const rest = i % 2 && j % 2 ? 0.085 : 0, s = 1 + k * (1.6 + rnd * 1.8);
+        ctx.fillStyle = `rgba(255,${Math.round(255 - Math.min(1, k * 1.6) * 209)},${Math.round(255 - Math.min(1, k * 1.6) * 119)},${Math.min(0.9, rest + k * 1.1)})`;
+        ctx.fillRect(gx + (dx * push - dy * turn) / d - s / 2, gy + (dy * push + dx * turn) / d - s / 2, s, s);
       }
     }
-    requestAnimationFrame(draw);
   })();
 })();
 

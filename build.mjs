@@ -51,7 +51,6 @@ ${file === '404.html' ? '<meta name="robots" content="noindex">' : `<link rel="c
 ${data ? `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n` : ''}</head>
 <body class="page">
 <a class="skip" href="#main">Skip to content</a>
-<canvas class="ripples" id="ripples" aria-hidden="true"></canvas>
 
 ${HEADER}
 
